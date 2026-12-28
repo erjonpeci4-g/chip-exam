@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip Exam</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23221d33'/><rect x='9' y='9' width='6' height='6' fill='%2355e0b5'/><rect x='17' y='9' width='6' height='6' fill='%23ff6257'/><rect x='9' y='17' width='6' height='6' fill='%23ff6257'/><rect x='17' y='17' width='6' height='6' fill='%2355e0b5'/></svg>">
+<style>
+/* A chip factory's lithography room is lit yellow, and results are read off a round wafer. That is the whole look. */
+:root { --room:#f6c935; --ink:#221d33; --soft:#5d4f1d; --paper:#fffdf5;
+  --compact:#55e0b5; --too_big:#5b9dff; --wrong:#ff6257; --not_buildable:#d58cff; --no_compile:#7d7596; --forbidden:#7d7596;
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; font-size:17px; line-height:1.4; color:var(--ink) }
+* { box-sizing:border-box }
+body { margin:0; background:var(--room) }
+main { max-width:1480px; margin:auto; padding:26px 36px 60px }
+h1 { font-size:46px; line-height:1; margin:0; letter-spacing:-.5px }
+h2 { font-size:30px; line-height:1.1; margin:0 }
+h3 { font-size:19px; margin:0 0 6px }
+p { margin:0 }
+header { display:flex; gap:12px 34px; align-items:end; flex-wrap:wrap; margin-bottom:22px }
+header p { font-size:20px; max-width:62ch }
+button, select, textarea { font:inherit; color:inherit }
+button { cursor:pointer; border:2px solid var(--ink); background:none; padding:9px 16px; border-radius:3px }
+button:hover { background:#ffe07a }
+button:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .die:focus-visible { outline:3px solid #1451ff; outline-offset:2px }
+button.main { background:var(--ink); color:#fff; font-size:19px; padding:12px 26px }
+button.main:hover { background:#433a63 }
+button:disabled { opacity:.45; cursor:default }
+select { border:2px solid var(--ink); background:var(--paper); border-radius:3px; padding:9px 10px; max-width:100% }
+.bench { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:44px; align-items:start }
+.pair { display:inline-flex }
+.pair button { border-radius:0; padding:7px 14px }
+.pair button:first-child { border-radius:3px 0 0 3px; border-right:0 }
+.pair button:last-child { border-radius:0 3px 3px 0 }
+.pair [aria-pressed=true], .models [aria-pressed=true] { background:var(--ink); color:#fff }
+.wafer { width:100%; height:auto; display:block; margin:14px 0 6px }
+.die { cursor:pointer }
+.die rect { transition:fill .35s }
+.die:hover rect.f { stroke:#fff; stroke-width:2.5 }
+.score { font-size:22px; text-align:center }
+.score b { font-size:34px }
+.legend { display:flex; flex-wrap:wrap; gap:4px 18px; justify-content:center; margin:8px 0 20px; font-size:16px }
+.legend i, .tag i { display:inline-block; width:14px; height:14px; margin-right:7px; vertical-align:-1px; border:1.5px solid var(--ink) }
+.models { display:grid; gap:6px }
+.models button { display:grid; grid-template-columns:150px 1fr 104px; gap:12px; align-items:center; text-align:left; padding:8px 12px; border-width:1.5px }
+.bar { height:16px; position:relative; border:1.5px solid currentColor; background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(34,29,51,.12) 9px 10px) }
+.bar i { position:absolute; left:0; top:0; bottom:0; background:var(--compact) }
+.bar i.more { background:repeating-linear-gradient(135deg,var(--compact) 0 4px,#168c69 4px 7px) }
+.models .n { text-align:right; font-variant-numeric:tabular-nums }
+.sheet { background:var(--paper); padding:26px 30px 30px; border-radius:3px; min-width:0 }
+.top { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:18px }
+.sheet .who { color:#5b5568 }
+.say { margin:8px 0 18px; font-size:19px; max-width:64ch }
+.steps { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:20px 0 18px; border:2px solid var(--ink) }
+.steps div { padding:10px 12px; border-right:2px solid var(--ink); min-height:78px; transition:background .25s }
+.steps div:last-child { border:0 }
+.steps b { display:block; font-size:18px }
+.steps span { font-size:15px }
+.steps .idle { color:#8a8496; background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(34,29,51,.05) 7px 8px) }
+.tag { font-size:20px; font-weight:bold }
+.scroll { overflow-x:auto; margin:6px 0 4px }
+.scroll svg { display:block }
+.sizes { display:flex; align-items:end; gap:26px; flex-wrap:wrap; margin-top:20px }
+.sizes figure { margin:0; text-align:center; font-size:15px }
+.sizes svg { display:block; margin:0 auto 5px }
+pre { background:#f1ecdc; padding:14px 16px; overflow:auto; font:14px/1.5 Consolas, "Cascadia Mono", monospace; margin:8px 0 0; max-height:420px; white-space:pre-wrap }
+.code { background:#221d33; color:#ece9f5; white-space:pre }
+details { border-top:1.5px solid rgba(34,29,51,.25); padding:10px 0 }
+details:last-of-type { border-bottom:1.5px solid rgba(34,29,51,.25) }
+summary { cursor:pointer; font-size:18px }
+.spec { white-space:pre-wrap; max-width:75ch; margin-top:8px }
+textarea { width:100%; min-height:330px; font:14px/1.5 Consolas, "Cascadia Mono", monospace; border:2px solid var(--ink); border-radius:3px; padding:12px; background:#fff; margin:12px 0; tab-size:2 }
+.trust { margin-top:54px; border-top:3px solid var(--ink); padding-top:22px }
+.facts { display:grid; grid-template-columns:repeat(3,1fr); gap:34px; margin:18px 0 22px }
+.facts b { font-size:38px; line-height:1.05; display:block }
+.trust details, .trust details:last-of-type { border-color:var(--ink); max-width:90ch }
+.trust li { margin:5px 0 }
+.tries { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:4px 0 0 }
+.tries button { padding:5px 12px; border-width:1.5px }
+.tries button[aria-pressed=true] { background:var(--ink); color:#fff }
+[hidden] { display:none !important }
+@media (max-width:980px) {
+  main { padding:18px 16px 40px } h1 { font-size:38px } header p { font-size:18px }
+  .bench { grid-template-columns:minmax(0,1fr); gap:26px } .sheet { margin:0 -16px; padding:22px 16px }
+  .facts { grid-template-columns:1fr; gap:16px } .steps { grid-template-columns:1fr 1fr } .steps div:nth-child(2) { border-right:0 } .steps div:nth-child(-n+2) { border-bottom:2px solid var(--ink) }
+  .models button { grid-template-columns:112px 1fr 92px; padding:8px } button.main { width:100% }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+<main>
+  <header>
+    <h1>Chip Exam</h1>
+    <p id="line"></p>
+  </header>
+  <div class="bench">
+    <section aria-label="All answers of one model">
+      <div style="text-align:center"><span class="pair" id="when"><button data-v="0">First answer</button><button data-v="1">After seeing its mistakes</button></span></div>
+      <svg class="wafer" id="wafer" viewBox="0 0 560 560" role="group" aria-label="Every square is one answer"></svg>
+      <p class="score" id="score"></p>
+      <div class="legend" id="legend"></div>
+      <div class="models" id="models"></div>
+    </section>
+    <section class="sheet" id="sheet"></section>
+  </div>
+  <section class="trust" id="trust"></section>
+</main>
+<script>
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KINDS = { compact:'Works', too_big:'Works, but too big', wrong:'Gives wrong results', not_buildable:'Cannot be built', no_compile:'Is not valid code', forbidden:'Broke the rules' };
+const MARK = { compact:'', too_big:'+', wrong:'×', not_buildable:'!', no_compile:'–', forbidden:'–' };
+const pct = x => Math.round(x * 100) + '%', works = v => D.works.includes(v);
+let D, at = { model:null, task:null, attempt:0, after:1, round:null }, timer, docker = 'no';
+
+const rounds = () => D.answers[at.model][at.task][at.attempt];
+const shown = r => at.after ? r[r.length - 1] : r[0];
+const exam = () => Object.keys(D.tasks).filter(t => D.tasks[t].split === 'exam');
+
+function wafer() {
+  // 100 dies in the middle of a round wafer, one row of five per chip, two chips next to each other
+  const rows = [6, 8, 10, 10, 10, 12, 10, 10, 10, 8, 6], tasks = exam(), cells = [];
+  tasks.forEach((t, i) => D.answers[at.model][t].forEach((r, a) => cells.push([t, a, r])));
+  const w = 36, h = 38; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4b4270"/><stop offset=".55" stop-color="#2b2543"/><stop offset="1" stop-color="#1d182d"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
+  out += '<path d="M280 6a274 274 0 1 1-.1 0z" fill="url(#g)"/><path d="M262 556h36l-18-14z" fill="var(--room)"/>';
+  out += '<g clip-path="url(#c)" stroke="#fff" stroke-opacity=".09">' + [...Array(16)].map((_, i) => `<path d="M${10 + i * w} 0V560M0 ${33 + i * h}H560"/>`).join('') + '</g>';
+  rows.forEach((n, y) => { for (let x = 0; x < n && k < cells.length; x++, k++) {
+    const [t, a, r] = cells[k], v = shown(r).verdict, px = 280 - n * w / 2 + x * w, py = 71 + y * h, me = t === at.task && a === at.attempt, mine = t === at.task;
+    out += `<g class="die" tabindex="0" role="button" data-t="${t}" data-a="${a}" aria-label="${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}"><title>${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}</title>
+      <rect class="f" x="${px + 3}" y="${py + 3}" width="${w - 6}" height="${h - 6}" fill="var(--${v})" ${me ? 'stroke="#fff" stroke-width="4"' : mine ? 'stroke="#fff" stroke-width="1.8"' : ''}/>
+      <path d="M${px + 8} ${py + 10}h${w - 22}v7h6v10" fill="none" stroke="#221d33" stroke-opacity=".28" stroke-width="1.6"/>
+      <text x="${px + w / 2}" y="${py + h / 2 + 7}" text-anchor="middle" font-size="20" font-weight="bold" fill="#221d33">${MARK[v]}</text></g>`;
+  } });
+  $('#wafer').innerHTML = out;
+  const all = cells.map(c => shown(c[2]).verdict), good = all.filter(works).length;
+  $('#score').innerHTML = `<b>${good}</b> of ${all.length} chips by ${esc(D.names[at.model])} work`;
+  $('#legend').innerHTML = Object.keys(KINDS).filter(v => all.includes(v)).map(v => `<span><i style="background:var(--${v})"></i>${KINDS[v]} (${all.filter(x => x === v).length})</span>`).join('');
+  document.querySelectorAll('#when button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === at.after));
+}
+
+function models() {
+  $('#models').innerHTML = Object.keys(D.names).map(m => { const r = D.results.models[m], a = r.one_shot[0], b = r.feedback[0];
+    return `<button data-m="${m}" aria-pressed="${m === at.model}"><span>${esc(D.names[m])}</span><span class="bar"><i class="more" style="width:${b * 100}%"></i><i style="width:${Math.min(a, b) * 100}%"></i></span><span class="n">${pct(a)} → ${pct(b)}</span></button>`; }).join('');
+}
+
+const lamp = (v, n) => v.toString(2).padStart(n, '0');
+function signals(ans, task, upto = 99) {
+  const t = ans.trace; if (!t || !t.rows.length) return '';
+  const names = [...Object.keys(task.inputs).map(n => [n, 0, task.inputs[n]]), ...Object.keys(task.outputs).map(n => [n, 1, task.outputs[n]])];
+  const cw = 46, rh = 34, left = 104, W = left + t.rows.length * cw + 6, H = 30 + names.length * rh;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Signals during the test" font-size="15">`;
+  s += t.rows.map((_, i) => `<text x="${left + i * cw + cw / 2}" y="16" text-anchor="middle" fill="#5b5568" font-size="13">${t.from + i}</text>`).join('');
+  names.forEach(([n, out, w], y) => {
+    const Y = 28 + y * rh; s += `<text x="0" y="${Y + 20}" font-weight="${out ? 'bold' : 'normal'}">${esc(n)}</text>`;
+    let prev = null;
+    t.rows.forEach(([give, want, got], i) => {
+      if (i > upto) return;
+      const X = left + i * cw, v = out ? got[n] : give[n], bad = out && want && want[n] !== v, unseen = out && !want;
+      if (bad) s += `<rect x="${X}" y="${Y}" width="${cw}" height="${rh - 6}" fill="var(--wrong)"/>`;
+      if (unseen) { s += `<text x="${X + cw / 2}" y="${Y + 19}" text-anchor="middle" fill="#a8a2b2">·</text>`; prev = null; return; }
+      if (w === 1) { const hi = Y + 4, lo = Y + 24, yy = v ? hi : lo;
+        s += `<path d="${prev !== null && prev !== v ? `M${X} ${prev ? hi : lo}V${yy}` : `M${X} ${yy}`}H${X + cw}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`;
+        if (bad) s += `<text x="${X + cw / 2}" y="${Y + 19}" text-anchor="middle" font-size="12.5" font-weight="bold">not ${want[n]}</text>`; }
+      else s += `<rect x="${X + 1}" y="${Y + 3}" width="${cw - 2}" height="${rh - 12}" fill="${bad ? 'none' : '#fff'}" stroke="var(--ink)" stroke-opacity="${v === prev ? .2 : .75}"/><text x="${X + cw / 2}" y="${Y + 19}" text-anchor="middle" ${bad ? 'font-weight="bold"' : ''}>${v}</text>`;
+      prev = v;
+    });
+  });
+  return `<div class="scroll">${s}</svg></div>`;
+}
+
+function steps(ans, task, done = 4) {
+  const v = ans.verdict, r = ans.size && ans.size / task.size, stop = { no_compile:0, forbidden:0, wrong:1, not_buildable:2, too_big:3 }[v] ?? 4;
+  const good = ['No errors', 'Every test clock right', 'It turns into real gates', r ? `${r.toFixed(2)} times my design` : ''];
+  const bad = [v === 'forbidden' ? 'Uses forbidden code' : 'The compiler refuses it', ans.why && /never/.test(ans.why) ? 'The test never finished' : `${ans.hidden?.wrong || ans.visible?.wrong || ''} of ${ans.hidden?.wrong ? ans.hidden.cycles : ans.visible?.cycles || ''} test clocks wrong`, 'No real chip can do this', `${r ? r.toFixed(1) : ''} times my design`];
+  return '<div class="steps">' + ['Valid code', 'Works', 'Can be built', 'Small'].map((n, i) =>
+    i >= done || i > stop ? `<div class="idle"><b>${n}</b><span>${i >= done ? 'Testing' : 'Not reached'}</span></div>`
+      : i === stop ? `<div style="background:var(--${v})"><b>${n}: no</b><span>${bad[i]}</span></div>` : `<div style="background:var(--compact)"><b>${n}: yes</b><span>${good[i]}</span></div>`).join('') + '</div>';
+}
+
+function sizes(ans, task) {
+  if (!ans.size) return '';
+  const big = Math.max(ans.size, task.size), box = (n, c) => { const s = Math.max(10, 110 * Math.sqrt(n / big)); return `<svg width="${s}" height="${s}"><rect x="1" y="1" width="${s - 2}" height="${s - 2}" fill="${c}" stroke="var(--ink)" stroke-width="2"/><path d="M${s * .2} ${s * .25}h${s * .5}v${s * .2}h${s * .12}v${s * .35}M${s * .2} ${s * .5}h${s * .3}v${s * .3}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="2"/></svg>`; };
+  return `<div class="sizes"><figure>${box(ans.size, works(ans.verdict) ? `var(--${ans.verdict})` : '#d9d4e2')}This answer<br><b>${ans.size}</b> transistors</figure><figure>${box(task.size, '#fff')}My design<br><b>${task.size}</b> transistors</figure></div>`;
+}
+
+const first = spec => spec.split('\n')[0];
+function told(ans) {
+  const v = ans.verdict;
+  if (v === 'no_compile') return `<h3>What the compiler said</h3><pre>${esc((ans.errors || []).join('\n'))}</pre>`;
+  if (v === 'forbidden' || v === 'not_buildable') return `<p class="say">${esc(ans.why)}.</p>`;
+  return '';
+}
+
+function sheet(play) {
+  clearInterval(timer);
+  const task = D.tasks[at.task], list = rounds(), n = at.round ?? (at.after ? list.length - 1 : 0), ans = list[n];
+  const groups = ['easy', 'medium', 'hard'].map(l => `<optgroup label="${l[0].toUpperCase() + l.slice(1)}">` + exam().filter(t => D.tasks[t].level === l).map(t => `<option value="${t}" ${t === at.task ? 'selected' : ''}>${esc(D.tasks[t].title)}</option>`).join('') + '</optgroup>').join('');
+  const draw = (done, upto) => {
+    const over = done >= 4;
+    $('#sheet').innerHTML = `<div class="top"><label>Chip <select id="pick">${groups}</select></label><span class="who">${esc(D.names[at.model])}, answer ${at.attempt + 1} of ${D.answers[at.model][at.task].length}</span></div>
+      <h2>${esc(task.title)}</h2><p class="say">${esc(first(task.spec))}</p>
+      <button class="main" id="run" ${over ? '' : 'disabled'}>${over ? 'Run the test' : 'Testing'}</button>
+      ${at.after && list.length > 1 ? `<p class="tries" style="margin-top:14px">Tries: ${list.map((r, i) => `<button data-r="${i}" aria-pressed="${i === n}">${i + 1} ${works(r.verdict) ? '✓' : '×'}</button>`).join('')}</p>` : ''}
+      ${steps(ans, task, done)}
+      ${over ? told(ans) : ''}
+      ${ans.trace && done > 1 ? `<h3>${task.clocked ? 'The signals, clock by clock' : 'What goes in and what comes out'}</h3>${signals(ans, task, upto)}` : ''}
+      ${over ? sizes(ans, task) : ''}
+      <div style="margin-top:22px"><details><summary>What the model was asked</summary><div class="spec">${esc(task.spec)}</div></details>
+      ${n ? `<details><summary>What it was told after try ${n}</summary><pre>${esc(list[n - 1].told)}</pre></details>` : ''}
+      <details><summary>The code it wrote</summary><pre class="code">${esc(ans.code)}</pre></details>
+      <details><summary>My design</summary><pre class="code">${esc(task.reference)}</pre></details></div>
+      <p style="margin-top:20px"><button id="own">Test your own design</button></p>`;
+  };
+  if (!play || matchMedia('(prefers-reduced-motion:reduce)').matches) return draw(4, 99);
+  const seq = [[0, 0], [1, 0]], n2 = ans.trace ? ans.trace.rows.length : 0;
+  for (let i = 0; i < n2; i++) seq.push([1.5, i]);
+  seq.push([2, 99], [3, 99], [4, 99]);
+  let i = 0; draw(...seq[0]);
+  timer = setInterval(() => { if (++i >= seq.length) return clearInterval(timer); const y = $('.scroll')?.scrollLeft; draw(...seq[i]); if ($('.scroll')) $('.scroll').scrollLeft = Math.max(y || 0, 104 + (seq[i][1] + 1) * 46 - $('.scroll').clientWidth); }, 170);
+}
+
+async function own(code) {
+  clearInterval(timer);
+  docker = (await (await fetch('api/state')).json().catch(() => ({ docker:'no' }))).docker;
+  const task = D.tasks[at.task], tips = { no:'This part needs Docker Desktop, because every new design is tested in a closed container. Start Docker, then restart this app.', 'can build':'The first time, the test tools have to be downloaded (about 500 MB).', building:'Downloading the test tools. This takes a few minutes.', failed:'The test tools could not be downloaded. Check your internet connection and try again.' };
+  $('#sheet').innerHTML = `<div class="top"><button id="back">Back to the answers</button><label>Chip <select id="pick2">${Object.keys(D.tasks).map(t => `<option value="${t}" ${t === at.task ? 'selected' : ''}>${esc(D.tasks[t].title)}</option>`).join('')}</select></label></div>
+    <h2>Test your own design</h2><div class="spec">${esc(task.spec)}</div>
+    <textarea id="code" spellcheck="false" aria-label="Your Verilog code">${esc(code ?? task.header + '\n\nendmodule\n')}</textarea>
+    <div class="top">${docker === 'ready' ? '<button class="main" id="grade">Test it</button>' : ['can build', 'failed'].includes(docker) ? '<button class="main" id="build">Get the test tools</button>' : ''}<button id="good">Use my design</button><button id="bad">Use a broken one</button></div>
+    ${docker === 'ready' ? '' : `<p>${tips[docker]}</p>`}<div id="got" aria-live="polite"></div>`;
+  if (docker === 'building') timer = setInterval(async () => { const s = await (await fetch('api/state')).json(); if (s.docker !== 'building') own($('#code').value); }, 3000);
+}
+const post = (path, body) => fetch(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) }).then(r => r.json());
+
+function trust() {
+  const a = D.audit, p = { planted:a.bug.planted + a.mutant.planted, right:a.bug.right + a.mutant.right, visible:a.bug.visible + a.mutant.visible }, s = D.results.second_opinion, ok = s.accepted;
+  const sum = o => Object.values(o).reduce((x, y) => x + y, 0), best = best_model(), r = D.results.models[best];
+  $('#trust').innerHTML = `<h2>Can you trust the exam?</h2><div class="facts">
+    <p><b>${p.right.toLocaleString('en')} of ${p.planted.toLocaleString('en')}</b>bugs I planted in working chips were caught. The short example test the models see catches ${pct(p.visible / p.planted)}.</p>
+    <p><b>${a.cheat.right} of ${a.cheat.planted}</b>answers that try to cheat or fail in a special way were graded as they should be.</p>
+    <p><b>${ok.different || 0} of ${sum(ok)}</b>designs the exam accepted were shown to be wrong by a separate mathematical check. It proved ${ok.same || 0} right${ok.unknown ? ` and could not decide ${ok.unknown}` : ''}.</p></div>
+    <details><summary>How it works</summary><ul>
+      <li>I wrote 30 small chips: a clear description, my own design, a second version in Python that says what is right, and hidden tests. 10 were used to set up the exam, and the 20 shown here only for the final score.</li>
+      <li>Every model gave 5 answers to each of the 20 chips. It never saw the hidden tests.</li>
+      <li>"After seeing its mistakes" means: if an answer fails a short example test, the model sees the compiler messages or the first wrong clock and may try again, up to three times.</li>
+      <li>Verilator runs the design. Yosys turns it into gates, and the gates are tested again.</li>
+      <li>Too big means more than 1.5 times the transistors of my design. Transistors are counted with textbook values per gate.</li></ul></details>
+    <details><summary>What to be careful with</summary><ul>
+      <li>20 chips is a small exam. For ${esc(D.names[best])} the true score after feedback is likely between ${pct(r.feedback[1])} and ${pct(r.feedback[2])}.</li>
+      <li>Trying again without being told anything, with the same number of tries, reaches ${pct(r.retry[0])}. So only part of the gain comes from the feedback itself.</li>
+      <li>I wrote the chips and tests with the help of an AI model. Nothing was made in a real factory.</li></ul></details>`;
+}
+const best_model = () => Object.keys(D.names).sort((a, b) => D.results.models[b].feedback[0] - D.results.models[a].feedback[0])[0];
+
+function all(play) { wafer(); models(); sheet(play); }
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button, .die'); if (!b) return;
+  if (b.matches('.die')) { at.task = b.dataset.t; at.attempt = +b.dataset.a; at.round = null; all(); if (innerWidth < 980) $('#sheet').scrollIntoView({ behavior:'smooth' }); }
+  else if (b.dataset.v) { at.after = +b.dataset.v; at.round = null; all(); }
+  else if (b.dataset.m) { at.model = b.dataset.m; at.round = null; at.attempt = Math.min(at.attempt, D.answers[at.model][at.task].length - 1); all(); }
+  else if (b.dataset.r) { at.round = +b.dataset.r; sheet(); }
+  else if (b.id === 'run') sheet(true);
+  else if (b.id === 'own') own();
+  else if (b.id === 'back') { if (D.tasks[at.task].split !== 'exam') at.task = exam()[0]; all(); }
+  else if (b.id === 'good') $('#code').value = D.tasks[at.task].reference;
+  else if (b.id === 'bad') $('#code').value = D.tasks[at.task].example;
+  else if (b.id === 'build') { await post('api/build', {}); own($('#code').value); }
+  else if (b.id === 'grade') { b.disabled = true; b.textContent = 'Testing'; $('#got').innerHTML = '';
+    const task = D.tasks[at.task], g = await post('api/grade', { task:at.task, code:$('#code').value }).catch(() => ({ error:'The app has stopped. Start it again.' }));
+    b.disabled = false; b.textContent = 'Test it';
+    $('#got').innerHTML = g.error ? `<p>${esc(g.error)}</p>` : steps(g, task) + told(g) + (g.trace ? signals(g, task) : '') + sizes(g, task); }
+});
+document.addEventListener('keydown', e => { if (e.target.matches?.('.die') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const { t, a } = e.target.dataset; e.target.dispatchEvent(new MouseEvent('click', { bubbles:true })); document.querySelector(`.die[data-t="${t}"][data-a="${a}"]`)?.focus(); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'pick') { at.task = e.target.value; at.round = null; at.attempt = 0; all(); }
+  if (e.target.id === 'pick2') { at.task = e.target.value; own(); }
+});
+fetch('data.json').then(r => r.json()).then(d => {
+  D = d; at.model = best_model(); const r = D.results.models[at.model];
+  $('#line').innerHTML = `Can a small AI model design a chip that works? Every square is one answer, tested for real. The best one gets <b>${pct(r.one_shot[0])}</b> right at first, and <b>${pct(r.feedback[0])}</b> after seeing its own mistakes.`;
+  // open on an answer that failed at first and works after feedback, so the page shows both
+  const good = exam().flatMap(t => D.answers[at.model][t].map((r, a) => [t, a, r])).filter(([t, a, r]) => r.length > 1 && r[0].verdict === 'wrong' && r[r.length - 1].verdict === 'compact');
+  const start = good.sort((a, b) => D.tasks[b[0]].number - D.tasks[a[0]].number)[0] || [exam()[0], 0];
+  at.task = start[0]; at.attempt = start[1]; all(); trust();
+});
+</script>
+</html>

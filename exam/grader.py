@@ -9,7 +9,7 @@ Verdicts, worst to best:
   too_big       works, but needs more than 1.5 times the transistors of the reference
   compact       works and is about as small as the reference, or smaller
 """
-import json, os, re, resource, secrets, shutil, signal, subprocess, tempfile
+import json, os, re, resource, secrets, shutil, signal, subprocess, tempfile, threading
 from functools import lru_cache
 from pathlib import Path
 
@@ -63,6 +63,35 @@ def run(cmd, cwd, seconds):
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL)
         return p.communicate()[0], None
+
+
+FLAGS = ['-O0', '-pthread', '-std=gnu++17', '-faligned-new', '-fcf-protection=none', '-w', '-I/usr/share/verilator/include', '-I/usr/share/verilator/include/vltstd', '-DVM_COVERAGE=0',
+         '-DVM_SC=0', '-DVM_TIMING=0', '-DVM_TRACE=0', '-DVM_TRACE_FST=0', '-DVM_TRACE_VCD=0', '-DVL_INCLUDE_OPT=include']
+kit_lock = threading.Lock()
+
+
+@lru_cache(None)
+def _kit():
+    """The part of a simulator that is the same for every design, compiled once. Makes each grade about three times faster."""
+    kit = Path(tempfile.mkdtemp(prefix='kit-'))
+    (kit / 'common.h').write_text('#include "verilated.h"\n#include <cstdio>\n#include <cstdlib>\n#include <memory>\n')
+    subprocess.run(['g++', *FLAGS, '-x', 'c++-header', 'common.h', '-o', 'common.h.gch'], cwd=kit, check=True)
+    for name in ('verilated', 'verilated_threads'):
+        subprocess.run(['g++', *FLAGS, '-c', f'/usr/share/verilator/include/{name}.cpp', '-o', f'{name}.o'], cwd=kit, check=True)
+    return kit
+
+
+def build(lint, sources, work):
+    """Verilog to C++ to a program called sim. Returns (messages, status)."""
+    with kit_lock:
+        kit = _kit()
+    text, status = run(lint + ['--cc', '--exe', '--Mdir', 'obj', '-o', 'sim', *sources, 'harness.cpp'], work, 60)
+    if status == 0:
+        parts = sorted(p.name for p in (work / 'obj').glob('Vexam_top*.cpp'))
+        (work / 'obj/all.cpp').write_text(''.join(f'#include "{p}"\n' for p in parts) + '#include "../harness.cpp"\n')
+        text, status = run(['g++', *FLAGS, '-include', str(kit / 'common.h'), '-I.', 'all.cpp', str(kit / 'verilated.o'), str(kit / 'verilated_threads.o'),
+                            '-latomic', '-o', 'sim'], work / 'obj', 120)
+    return text, status
 
 
 def forbidden(code):
@@ -176,6 +205,14 @@ def simulate(task, work, which, gates):
     return found
 
 
+def trace(task_id, which, side):
+    """A short stretch of the test to look at: around the first wrong clock, or the start when all is right."""
+    rows = vectors(task_id, which)[0]
+    first = side['wrong'][0] if side['wrong'] else 11
+    a, b = max(0, first - 11), min(len(rows), max(first + 5, 16))
+    return {'test': which, 'from': a, 'rows': [[rows[i][0], rows[i][1], side['seen'][i]] for i in range(a, b)]}
+
+
 def grade(task_id, code, mode='full', keep=None):
     """mode 'visible' runs only the example cycles the model was shown: the hidden tests are not even loaded.
     mode 'full' decides the verdict with the hidden tests."""
@@ -196,8 +233,7 @@ def grade(task_id, code, mode='full', keep=None):
         gates = blocked is None
         (work / 'top.v').write_text(wrapper(task, gates))
         shutil.copy(HERE / 'harness.cpp', work)
-        text, status = run(lint + ['--cc', '--exe', '--build', '-j', '1', '--Mdir', 'obj', '-o', 'sim', '-CFLAGS', '-O0', 'top.v', 'answer.v']
-                           + (['gate.v'] if gates else []) + ['harness.cpp'], work, 120)
+        text, status = build(lint, ['top.v', 'answer.v'] + (['gate.v'] if gates else []), work)
         if status != 0:
             return out | {'verdict': 'no_compile', 'why': 'Does not compile', 'errors': compile_errors(text) or [text.strip()[-300:]]}
         out['size'], out['cells'] = size, cells
@@ -208,6 +244,8 @@ def grade(task_id, code, mode='full', keep=None):
                           'gate_wrong': len(gate['wrong']) if gate else None, 'gate_first': (gate['wrong'] or [None])[0] if gate else None}
             if which == 'visible':
                 out['seen'] = rtl['seen']
+            if rtl['seen']:
+                out['trace'] = trace(task_id, which, rtl)
             if rtl.get('stuck'):
                 return out | {'verdict': 'wrong', 'why': 'The test never finished: the design hangs or stops the simulation'}
             if rtl['wrong']:

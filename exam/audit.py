@@ -44,7 +44,7 @@ def read():
 
 def run(names):
     done, jobs = read(), []
-    with Room() as room, open(FILE, 'a', encoding='utf8', newline='\n') as f:
+    with Room(3) as room, open(FILE, 'a', encoding='utf8', newline='\n') as f:
         for name in names:
             task = all_tasks()[name]
             for kind, what, code, right in planted(task):

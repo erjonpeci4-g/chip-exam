@@ -16,7 +16,7 @@ class Room:
         self.p = subprocess.Popen(
             ['docker', 'run', '--rm', '-i', '--name', self.name, '--network', 'none', '--read-only', '--tmpfs', '/tmp:exec,size=700m,mode=1777',
              '--memory', '2500m', '--cpus', str(workers), '--pids-limit', '300', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
-             '-e', 'CCACHE_DIR=/tmp/ccache', '-e', 'OBJCACHE=ccache', '-e', f'WORKERS={workers}',
+             '-e', f'WORKERS={workers}',
              '-v', f'{ROOT / "exam"}:/exam/exam:ro', '-v', f'{ROOT / "tasks"}:/exam/tasks:ro', IMAGE],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf8')
         self.waiting, self.ids, self.lock = {}, itertools.count(), threading.Lock()
