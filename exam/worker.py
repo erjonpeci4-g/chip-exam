@@ -25,7 +25,9 @@ def work(job):
 
 
 if __name__ == '__main__':
-    with ThreadPoolExecutor(int(os.environ.get('WORKERS', 3))) as pool:
+    # second opinions have their own lane, so they do not wait behind a long line of answers
+    with ThreadPoolExecutor(int(os.environ.get('WORKERS', 3))) as pool, ThreadPoolExecutor(1) as proofs:
         for line in sys.stdin:
             if line.strip():
-                pool.submit(work, json.loads(line))
+                job = json.loads(line)
+                (proofs if job['mode'] == 'prove' else pool).submit(work, job)

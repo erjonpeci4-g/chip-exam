@@ -1,13 +1,13 @@
 """Puts everything the page needs into app/data.json: tasks, answers, grades and totals. All real results.
 
-python -m app.build_data
+python -m exam.build_data
 """
 import json
 
-from exam import audit
-from exam.grader_names import WORKS
-from exam.score import SIZES, grade_all, lines, load_sizes
-from exam.tasks import ROOT, all_tasks, header
+from . import audit
+from .grader_names import WORKS
+from .score import SIZES, grade_all, lines, load_sizes
+from .tasks import ROOT, all_tasks, header
 
 NAMES = {'qwen2.5-coder-1.5b': 'Qwen Coder 1.5B', 'qwen2.5-coder-3b': 'Qwen Coder 3B', 'qwen2.5-coder-7b': 'Qwen Coder 7B', 'qwen3.5-4b': 'Qwen 3.5 4B'}
 

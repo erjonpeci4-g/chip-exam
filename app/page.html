@@ -118,11 +118,11 @@ function wafer() {
   // 100 dies in the middle of a round wafer, one row of five per chip, two chips next to each other
   const rows = [6, 8, 10, 10, 10, 12, 10, 10, 10, 8, 6], tasks = exam(), cells = [];
   tasks.forEach((t, i) => D.answers[at.model][t].forEach((r, a) => cells.push([t, a, r])));
-  const w = 36, h = 38; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4b4270"/><stop offset=".55" stop-color="#2b2543"/><stop offset="1" stop-color="#1d182d"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
+  const w = 40, h = 42; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4b4270"/><stop offset=".55" stop-color="#2b2543"/><stop offset="1" stop-color="#1d182d"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
   out += '<path d="M280 6a274 274 0 1 1-.1 0z" fill="url(#g)"/><path d="M262 556h36l-18-14z" fill="var(--room)"/>';
-  out += '<g clip-path="url(#c)" stroke="#fff" stroke-opacity=".09">' + [...Array(16)].map((_, i) => `<path d="M${10 + i * w} 0V560M0 ${33 + i * h}H560"/>`).join('') + '</g>';
+  out += '<g clip-path="url(#c)" stroke="#fff" stroke-opacity=".09">' + [...Array(16)].map((_, i) => `<path d="M${40 + (i - 1) * w} 0V560M0 ${49 + (i - 1) * h}H560"/>`).join('') + '</g>';
   rows.forEach((n, y) => { for (let x = 0; x < n && k < cells.length; x++, k++) {
-    const [t, a, r] = cells[k], v = shown(r).verdict, px = 280 - n * w / 2 + x * w, py = 71 + y * h, me = t === at.task && a === at.attempt, mine = t === at.task;
+    const [t, a, r] = cells[k], v = shown(r).verdict, px = 280 - n * w / 2 + x * w, py = 49 + y * h, me = t === at.task && a === at.attempt, mine = t === at.task;
     out += `<g class="die" tabindex="0" role="button" data-t="${t}" data-a="${a}" aria-label="${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}"><title>${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}</title>
       <rect class="f" x="${px + 3}" y="${py + 3}" width="${w - 6}" height="${h - 6}" fill="var(--${v})" ${me ? 'stroke="#fff" stroke-width="4"' : mine ? 'stroke="#fff" stroke-width="1.8"' : ''}/>
       <path d="M${px + 8} ${py + 10}h${w - 22}v7h6v10" fill="none" stroke="#221d33" stroke-opacity=".28" stroke-width="1.6"/>
@@ -144,7 +144,7 @@ const lamp = (v, n) => v.toString(2).padStart(n, '0');
 function signals(ans, task, upto = 99) {
   const t = ans.trace; if (!t || !t.rows.length) return '';
   const names = [...Object.keys(task.inputs).map(n => [n, 0, task.inputs[n]]), ...Object.keys(task.outputs).map(n => [n, 1, task.outputs[n]])];
-  const cw = 46, rh = 34, left = 104, W = left + t.rows.length * cw + 6, H = 30 + names.length * rh;
+  const cw = 42, rh = 34, left = 104, W = left + t.rows.length * cw + 6, H = 30 + names.length * rh;
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Signals during the test" font-size="15">`;
   s += t.rows.map((_, i) => `<text x="${left + i * cw + cw / 2}" y="16" text-anchor="middle" fill="#5b5568" font-size="13">${t.from + i}</text>`).join('');
   names.forEach(([n, out, w], y) => {
@@ -162,7 +162,9 @@ function signals(ans, task, upto = 99) {
       prev = v;
     });
   });
-  return `<div class="scroll">${s}</svg></div>`;
+  const i = t.rows.findIndex(([, want, got]) => want && Object.keys(want).some(n => want[n] !== got[n]));
+  const note = i < 0 || i > upto ? '' : `<p>${task.clocked ? 'Clock' : 'Step'} ${t.from + i} goes wrong: ` + Object.keys(t.rows[i][1]).filter(n => t.rows[i][1][n] !== t.rows[i][2][n]).map(n => `<b>${esc(n)}</b> is ${t.rows[i][2][n]} and should be ${t.rows[i][1][n]}`).join(', ') + '.</p>';
+  return `<div class="scroll">${s}</svg></div>${note}`;
 }
 
 function steps(ans, task, done = 4) {
@@ -213,7 +215,7 @@ function sheet(play) {
   for (let i = 0; i < n2; i++) seq.push([1.5, i]);
   seq.push([2, 99], [3, 99], [4, 99]);
   let i = 0; draw(...seq[0]);
-  timer = setInterval(() => { if (++i >= seq.length) return clearInterval(timer); const y = $('.scroll')?.scrollLeft; draw(...seq[i]); if ($('.scroll')) $('.scroll').scrollLeft = Math.max(y || 0, 104 + (seq[i][1] + 1) * 46 - $('.scroll').clientWidth); }, 170);
+  timer = setInterval(() => { if (++i >= seq.length) return clearInterval(timer); const y = $('.scroll')?.scrollLeft; draw(...seq[i]); if ($('.scroll')) $('.scroll').scrollLeft = Math.max(y || 0, 104 + (seq[i][1] + 1) * 42 - $('.scroll').clientWidth); }, 170);
 }
 
 async function own(code) {

@@ -1,0 +1,55 @@
+# Chip Exam: plan, decisions and results
+
+**Title:** Chip Exam. **Niche:** measuring how well small open AI models write digital chip designs (Verilog).
+**Goal:** an exam whose grades can be trusted: every answer is compiled, tested with hidden tests, turned into gates and measured, and the exam itself is tested too.
+**The before/after number:** share of designs that work on the first try, against the share after the model has seen its own compiler messages and visible test results, on 20 chips that were not used to set up the loop.
+
+## What already exists, and what is different here
+Searched on 2026-12-28.
+- [VerilogEval](https://arxiv.org/abs/2309.07544): 156 problems from the teaching site HDLBits, graded by simulation.
+- RTLLM and OpenLLM-RTL: larger designs, graded by simulation, with size and speed reported.
+- [CVDP](https://arxiv.org/abs/2506.14074) (NVIDIA): 783 problems in 13 categories, with agent versions.
+- [Synthesis-in-the-loop evaluation](https://arxiv.org/abs/2603.11287): 32 models on VerilogEval and RTLLM tasks, with a quality score from synthesis.
+- [GateTruth](https://arxiv.org/abs/2608.12635): plants bugs in reference designs to measure how good a benchmark's tests are, and finds that many RTLLM tests are weak.
+- [Beyond Mutation Coverage](https://neurips.cc/virtual/2026/161622) (NeurIPS 2026 workshop): compares the verdicts on real model answers with an independent judge, and finds 14.5% of accepted RTLLM answers wrong.
+- [AutoChip](https://arxiv.org/abs/2311.04887): the feedback loop for Verilog, with large models.
+
+So none of the ideas is new, and this is not the first exam of its kind. What is different is that one small exam does all of it together, on a laptop:
+1. The strength of the hidden tests is measured with planted bugs, and planted changes that turn out not to be bugs are *proven* harmless instead of being argued away.
+2. Every accepted answer and every rejected one gets a second opinion from a formal equivalence check, so the exam reports its own error rate in both directions.
+3. The gates that come out of synthesis are run through the same hidden tests, which catches designs that only work in simulation.
+4. The feedback loop is compared with a blind retry that has the same number of tries, so "feedback helps" is not confused with "more tries help".
+5. All 30 tasks are new and define the right output for every possible input, which is what makes the formal check possible.
+
+## Steps
+1. [x] Pinned container with Verilator 5.032, Yosys 0.52 and ABC, and a grader.
+2. [x] 30 tasks: description, reference design, separate golden model in Python, visible and hidden tests, planted bugs.
+3. [ ] Audit of the grader.
+4. [ ] Set up the feedback loop on the 10 practice tasks.
+5. [ ] The exam: 4 models, 20 tasks, 5 attempts, up to 3 repairs.
+6. [ ] App, zip, documents, handoff.
+
+## Decisions
+- **Split by task, fixed before any model ran:** 10 practice tasks for choosing the loop's settings, 20 exam tasks for the score. Some exam tasks are relatives of practice tasks (a fair and a sticky arbiter, a queue and a stack). Nothing is trained, only the wording of one message and the number of tries are chosen, so I accept that.
+- **Two separate implementations per task.** The expected outputs come from a Python model written in a different style from the Verilog reference (for example, the CRC is a long division in Python and a shift register in Verilog). A mistake in one shows up as a disagreement. This caught a real one: my first reference for "Zeros in front" counted wrong.
+- **Cycle-by-cycle comparison.** Each clock: set inputs, settle, compare, tick. Outputs must also not change when the clock falls. Outputs are not compared while `rst` is high, so an asynchronous reset is accepted.
+- **Ports are connected by name,** never by position, so port order cannot fail a right answer.
+- **Random power-up.** Registers start with random values, twice with different seeds. Starting values from `initial` are removed before synthesis, because a real chip has none.
+- **Size** is a transistor count: Yosys maps the design to simple gates, and each gate counts with a textbook CMOS number (NAND 4, XOR 12, flip-flop 24, ...). It is an estimate for comparing designs, not a layout.
+- **Too big** means more than 1.5 times my reference. Chosen before any model ran.
+- **Works** means "compact" or "too big". The headline rates count working designs, and the share that is also compact is reported next to them.
+- **Models:** Qwen2.5-Coder 1.5B, 3B and 7B (three sizes of one family) and Qwen3.5 4B (newer, general, thinking switched off), all 4-bit. They fit in 6 GB, two or four answers at a time.
+- **Settings:** temperature 0.7, top-p 0.95, top-k 40, at most 1,400 tokens, seeds from a hash of model, task, attempt and round.
+- **One shot and feedback share the first answer,** so the comparison is paired.
+- **Ranges** are 95% bootstrap ranges that draw the tasks again, not the attempts, because five attempts at one task are not independent.
+
+## Downloads and licences
+| What | Size | Licence |
+|---|---|---|
+| Verilator 5.032 (Debian) | in the image | LGPL-3.0 or Artistic-2.0 |
+| Yosys 0.52 (Debian) | in the image | ISC |
+| ABC (yosys-abc, Debian) | in the image | MIT-like (UC Berkeley) |
+| Qwen2.5-Coder 1.5B, 7B (Ollama, Q4_K_M) | 1.0 GB, 4.7 GB (pulled by part-maker) | Apache-2.0 |
+| Qwen2.5-Coder 3B (Ollama, Q4_K_M) | 1.9 GB | Qwen Research Licence (non-commercial) |
+| Qwen3.5 4B (Q4) | already here, from support-desk | Apache-2.0 |
+| llama-server from the installed Ollama | already here | MIT |

@@ -47,8 +47,8 @@ class Server:
         env = os.environ | {'PATH': f'{SERVER.parent / "cuda_v13"};{SERVER.parent};' + os.environ['PATH'], 'GGML_BACKEND_PATH': str(SERVER.parent / 'cuda_v13/ggml-cuda.dll')}
         self.log = open(ROOT / f'server-{model}.log', 'w')
         self.p = subprocess.Popen([SERVER, '-m', weights(where), '--port', str(PORT), '--host', '127.0.0.1', '-ngl', '99', '-c', str(5120 * self.slots),
-                                   '-np', str(self.slots), '-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0', '--jinja', '-t', '3'], env=env, stdout=self.log, stderr=self.log)
-        for _ in range(180):
+                                   '-np', str(self.slots), '-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0', '--jinja', '-t', '3', '--cache-ram', '0', '--no-webui'], env=env, stdout=self.log, stderr=self.log)
+        for _ in range(600):  # slow when the laptop is busy
             try:
                 urllib.request.urlopen(f'http://127.0.0.1:{PORT}/health', timeout=2)
                 if 'without GPU support' in Path(self.log.name).read_text(errors='ignore'):
@@ -59,6 +59,7 @@ class Server:
                 if self.p.poll() is not None:
                     raise SystemExit('The model server stopped, see its log')
                 time.sleep(1)
+        self.close()
         raise SystemExit('The model server did not start')
 
     def write(self, messages, s):

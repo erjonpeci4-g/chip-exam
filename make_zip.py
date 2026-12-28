@@ -3,7 +3,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-FILES = ['start.py', 'app.py', 'README.md', 'LICENSE.md', 'app/__init__.py', 'app/page.html', 'app/data.json', 'docker/Dockerfile',
+FILES = ['start.py', 'app.py', 'README.md', 'LICENSE.md', 'app/page.html', 'app/data.json', 'docker/Dockerfile',
          *[f'exam/{f}' for f in ('__init__.py', 'tasks.py', 'grader.py', 'grader_names.py', 'prove.py', 'worker.py', 'room.py', 'harness.cpp')],
          *[str(p.relative_to(HERE)).replace('\\', '/') for p in sorted((HERE / 'tasks').glob('*/*')) if p.is_file()]]
 
