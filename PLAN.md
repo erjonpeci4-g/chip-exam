@@ -29,6 +29,15 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 5. [ ] The exam: 4 models, 20 tasks, 5 attempts, up to 3 repairs.
 6. [ ] App, zip, documents, handoff.
 
+## Audit of the grader, first round (2026-12-28)
+Kept in `data/audit-first-version.jsonl`. 30 of 30 references right, 399 of 400 cheats right. Hand-planted bugs: 146 of 146 caught, one more was proven harmless. Automatic small changes: 842 of 845 caught, 12 more were proven harmless.
+- The 3 missed bugs (Secret knock, Serial port receiving) had one cause: every test case after a reset began with the same opening, so a wrong state right after a reset stayed hidden. Now half of 48 extra cases start in the middle of a case (`exam/tasks.py`).
+- The wrong cheat grade was a mistake in the cheat, not in the grader: its counter had the same name as an input of the divider. Fixed in `exam/planted.py`.
+- [ ] Second round with the stronger tests: `python -m exam.audit`, then `--report`.
+
+## Next steps, in order
+1. Second audit round. 2. Practice runs (`practice.log`, `practice7plain.log`), then `python -m exam.score practice plain reason`, choose the style and write it here BEFORE the exam. 3. Exam runs through `gpu.py`, 4 models, 5 attempts, then `exam.score exam <style>` once and `exam.build_data`. 4. Fill the `@@` places in README and EXPLAIN, write SKILLS.md. 5. All tests, page at desktop and phone width, zip from an empty folder, handoff.
+
 ## Decisions
 - **Split by task, fixed before any model ran:** 10 practice tasks for choosing the loop's settings, 20 exam tasks for the score. Some exam tasks are relatives of practice tasks (a fair and a sticky arbiter, a queue and a stack). Nothing is trained, only the wording of one message and the number of tries are chosen, so I accept that.
 - **Two separate implementations per task.** The expected outputs come from a Python model written in a different style from the Verilog reference (for example, the CRC is a long division in Python and a shift register in Verilog). A mistake in one shows up as a disagreement. This caught a real one: my first reference for "Zeros in front" counted wrong.

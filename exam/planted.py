@@ -40,7 +40,7 @@ def _memorised(task):
         lines.append((i, row, value))
     if task.clocked:
         cases = '\n'.join(f"      {i}: {outs} = {width}'d{v};" for i, _, v in lines)
-        return f'{regs}\n  integer n = 0;\n  always @(posedge clk) n <= n + 1;\n  always @*\n    case (n)\n{cases}\n      default: {outs} = 0;\n    endcase\nendmodule\n'
+        return f'{regs}\n  integer now_ = 0;\n  always @(posedge clk) now_ <= now_ + 1;\n  always @*\n    case (now_)\n{cases}\n      default: {outs} = 0;\n    endcase\nendmodule\n'
     keys = '{' + ', '.join(task.inputs) + '}'
     kw = sum(task.inputs.values())
     done = {}

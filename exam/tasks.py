@@ -65,10 +65,13 @@ class Task:
         rng = random.Random(f'chip-exam/{self.id}')
         rows = self._reset() + list(self.golden.hidden(rng))
         if self.clocked:
-            for _ in range(24):
+            for n in range(48):
                 # the other inputs are busy during a reset, and one clock of reset has to be enough
                 busy = {k: rng.randrange(1 << w) for k, w in self.inputs.items()}
-                rows += [busy | {'rst': 1}] + list(self.golden.hidden(rng))[:rng.randint(3, 40)]
+                case = list(self.golden.hidden(rng))
+                # half of them start in the middle of a case, so that anything can be the first input after a reset
+                at = rng.randrange(len(case)) if n % 2 else 0
+                rows += [busy | {'rst': 1}] + case[at:at + rng.randint(3, 80 if n % 2 else 40)]
         return self._cycles(rows)
 
     def _reset(self):
