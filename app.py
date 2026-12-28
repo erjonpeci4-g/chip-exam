@@ -9,7 +9,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PORT = 8041
 OWN = {f'127.0.0.1:{PORT}', f'localhost:{PORT}'}
-FILES = {'/': ('app/page.html', 'text/html; charset=utf-8'), '/data.json': ('app/data.json', 'application/json')}
+FILES = {'/': ('app/page.html', 'text/html; charset=utf-8'), '/data.json': ('app/data.json', 'application/json'),
+         **{f'/fonts/ChakraPetch-{w}.ttf': (f'app/fonts/ChakraPetch-{w}.ttf', 'font/ttf') for w in ('Regular', 'Bold')}}
 room, room_lock, state = None, threading.Lock(), {'docker': 'no'}
 
 

@@ -3,12 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chip Exam</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23221d33'/><rect x='9' y='9' width='6' height='6' fill='%2355e0b5'/><rect x='17' y='9' width='6' height='6' fill='%23ff6257'/><rect x='9' y='17' width='6' height='6' fill='%23ff6257'/><rect x='17' y='17' width='6' height='6' fill='%2355e0b5'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2326140e'/><rect x='9' y='9' width='6' height='6' fill='%235fcfb4'/><rect x='17' y='9' width='6' height='6' fill='%23ff5f6d'/><rect x='9' y='17' width='6' height='6' fill='%23ff5f6d'/><rect x='17' y='17' width='6' height='6' fill='%235fcfb4'/></svg>">
 <style>
-/* A chip factory's lithography room is lit yellow, and results are read off a round wafer. That is the whole look. */
-:root { --room:#f6c935; --ink:#221d33; --soft:#5d4f1d; --paper:#fffdf5;
-  --compact:#55e0b5; --too_big:#5b9dff; --wrong:#ff6257; --not_buildable:#d58cff; --no_compile:#7d7596; --forbidden:#7d7596;
-  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif; font-size:17px; line-height:1.4; color:var(--ink) }
+/* Copper is the metal that wires a chip, verdigris is what it turns into, and results are read off a round wafer. */
+@font-face { font-family:Petch; src:url(fonts/ChakraPetch-Regular.ttf); font-weight:400 }
+@font-face { font-family:Petch; src:url(fonts/ChakraPetch-Bold.ttf); font-weight:700 }
+:root { --room:#d28c60; --ink:#26140e; --paper:#f4f6f3;
+  --compact:#5fcfb4; --too_big:#8fb8f5; --wrong:#ff5f6d; --not_buildable:#f4d35e; --no_compile:#a39a96; --forbidden:#a39a96;
+  font-family: Petch, system-ui, sans-serif; font-size:17px; line-height:1.4; color:var(--ink) }
 * { box-sizing:border-box }
 body { margin:0; background:var(--room) }
 main { max-width:1480px; margin:auto; padding:26px 36px 60px }
@@ -20,10 +22,10 @@ header { display:flex; gap:12px 34px; align-items:end; flex-wrap:wrap; margin-bo
 header p { font-size:20px; max-width:62ch }
 button, select, textarea { font:inherit; color:inherit }
 button { cursor:pointer; border:2px solid var(--ink); background:none; padding:9px 16px; border-radius:3px }
-button:hover { background:#ffe07a }
+button:hover { background:#eab997 }
 button:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .die:focus-visible { outline:3px solid #1451ff; outline-offset:2px }
 button.main { background:var(--ink); color:#fff; font-size:19px; padding:12px 26px }
-button.main:hover { background:#433a63 }
+button.main:hover { background:#5a3224 }
 button:disabled { opacity:.45; cursor:default }
 select { border:2px solid var(--ink); background:var(--paper); border-radius:3px; padding:9px 10px; max-width:100% }
 .bench { display:grid; grid-template-columns:minmax(0,560px) minmax(0,1fr); gap:44px; align-items:start }
@@ -42,32 +44,32 @@ select { border:2px solid var(--ink); background:var(--paper); border-radius:3px
 .legend i, .tag i { display:inline-block; width:14px; height:14px; margin-right:7px; vertical-align:-1px; border:1.5px solid var(--ink) }
 .models { display:grid; gap:6px }
 .models button { display:grid; grid-template-columns:150px 1fr 104px; gap:12px; align-items:center; text-align:left; padding:8px 12px; border-width:1.5px }
-.bar { height:16px; position:relative; border:1.5px solid currentColor; background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(34,29,51,.12) 9px 10px) }
+.bar { height:16px; position:relative; border:1.5px solid currentColor; background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(38,20,14,.12) 9px 10px) }
 .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--compact) }
-.bar i.more { background:repeating-linear-gradient(135deg,var(--compact) 0 4px,#168c69 4px 7px) }
+.bar i.more { background:repeating-linear-gradient(135deg,var(--compact) 0 4px,#1d7d68 4px 7px) }
 .models .n { text-align:right; font-variant-numeric:tabular-nums }
 .sheet { background:var(--paper); padding:26px 30px 30px; border-radius:3px; min-width:0 }
 .top { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:18px }
-.sheet .who { color:#5b5568 }
+.sheet .who { color:#6a5a53 }
 .say { margin:8px 0 18px; font-size:19px; max-width:64ch }
 .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:20px 0 18px; border:2px solid var(--ink) }
 .steps div { padding:10px 12px; border-right:2px solid var(--ink); min-height:78px; transition:background .25s }
 .steps div:last-child { border:0 }
 .steps b { display:block; font-size:18px }
 .steps span { font-size:15px }
-.steps .idle { color:#8a8496; background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(34,29,51,.05) 7px 8px) }
+.steps .idle { color:#8a7d77; background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(38,20,14,.05) 7px 8px) }
 .tag { font-size:20px; font-weight:bold }
 .scroll { overflow-x:auto; margin:6px 0 4px }
 .scroll svg { display:block }
 .sizes { display:flex; align-items:end; gap:26px; flex-wrap:wrap; margin-top:20px }
 .sizes figure { margin:0; text-align:center; font-size:15px }
 .sizes svg { display:block; margin:0 auto 5px }
-pre { background:#f1ecdc; padding:14px 16px; overflow:auto; font:14px/1.5 Consolas, "Cascadia Mono", monospace; margin:8px 0 0; max-height:420px; white-space:pre-wrap }
-.code { background:#221d33; color:#ece9f5; white-space:pre }
-details { border-top:1.5px solid rgba(34,29,51,.25); padding:10px 0 }
-details:last-of-type { border-bottom:1.5px solid rgba(34,29,51,.25) }
+pre { background:#e4e8e4; padding:14px 16px; overflow:auto; font:14px/1.5 Consolas, "Cascadia Mono", monospace; margin:8px 0 0; max-height:420px; white-space:pre-wrap }
+.code { background:#26140e; color:#f1ebe7; white-space:pre }
+details { border-top:1.5px solid rgba(38,20,14,.25); padding:10px 0 }
+details:last-of-type { border-bottom:1.5px solid rgba(38,20,14,.25) }
 summary { cursor:pointer; font-size:18px }
-.spec { white-space:pre-wrap; max-width:75ch; margin-top:8px }
+.spec { max-width:75ch; margin-top:8px }
 textarea { width:100%; min-height:330px; font:14px/1.5 Consolas, "Cascadia Mono", monospace; border:2px solid var(--ink); border-radius:3px; padding:12px; background:#fff; margin:12px 0; tab-size:2 }
 .trust { margin-top:54px; border-top:3px solid var(--ink); padding-top:22px }
 .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:34px; margin:18px 0 22px }
@@ -118,15 +120,15 @@ function wafer() {
   // 100 dies in the middle of a round wafer, one row of five per chip, two chips next to each other
   const rows = [6, 8, 10, 10, 10, 12, 10, 10, 10, 8, 6], tasks = exam(), cells = [];
   tasks.forEach((t, i) => D.answers[at.model][t].forEach((r, a) => cells.push([t, a, r])));
-  const w = 40, h = 42; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#4b4270"/><stop offset=".55" stop-color="#2b2543"/><stop offset="1" stop-color="#1d182d"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
+  const w = 40, h = 42; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#6b4636"/><stop offset=".55" stop-color="#38211a"/><stop offset="1" stop-color="#1f110c"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
   out += '<path d="M280 6a274 274 0 1 1-.1 0z" fill="url(#g)"/><path d="M262 556h36l-18-14z" fill="var(--room)"/>';
   out += '<g clip-path="url(#c)" stroke="#fff" stroke-opacity=".09">' + [...Array(16)].map((_, i) => `<path d="M${40 + (i - 1) * w} 0V560M0 ${49 + (i - 1) * h}H560"/>`).join('') + '</g>';
   rows.forEach((n, y) => { for (let x = 0; x < n && k < cells.length; x++, k++) {
     const [t, a, r] = cells[k], v = shown(r).verdict, px = 280 - n * w / 2 + x * w, py = 49 + y * h, me = t === at.task && a === at.attempt, mine = t === at.task;
     out += `<g class="die" tabindex="0" role="button" data-t="${t}" data-a="${a}" aria-label="${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}"><title>${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}</title>
       <rect class="f" x="${px + 3}" y="${py + 3}" width="${w - 6}" height="${h - 6}" fill="var(--${v})" ${me ? 'stroke="#fff" stroke-width="4"' : mine ? 'stroke="#fff" stroke-width="1.8"' : ''}/>
-      <path d="M${px + 8} ${py + 10}h${w - 22}v7h6v10" fill="none" stroke="#221d33" stroke-opacity=".28" stroke-width="1.6"/>
-      <text x="${px + w / 2}" y="${py + h / 2 + 7}" text-anchor="middle" font-size="20" font-weight="bold" fill="#221d33">${MARK[v]}</text></g>`;
+      <path d="M${px + 8} ${py + 10}h${w - 22}v7h6v10" fill="none" stroke="#26140e" stroke-opacity=".28" stroke-width="1.6"/>
+      <text x="${px + w / 2}" y="${py + h / 2 + 7}" text-anchor="middle" font-size="20" font-weight="bold" fill="#26140e">${MARK[v]}</text></g>`;
   } });
   $('#wafer').innerHTML = out;
   const all = cells.map(c => shown(c[2]).verdict), good = all.filter(works).length;
@@ -146,7 +148,7 @@ function signals(ans, task, upto = 99) {
   const names = [...Object.keys(task.inputs).map(n => [n, 0, task.inputs[n]]), ...Object.keys(task.outputs).map(n => [n, 1, task.outputs[n]])];
   const cw = 42, rh = 34, left = 104, W = left + t.rows.length * cw + 6, H = 30 + names.length * rh;
   let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Signals during the test" font-size="15">`;
-  s += t.rows.map((_, i) => `<text x="${left + i * cw + cw / 2}" y="16" text-anchor="middle" fill="#5b5568" font-size="13">${t.from + i}</text>`).join('');
+  s += t.rows.map((_, i) => `<text x="${left + i * cw + cw / 2}" y="16" text-anchor="middle" fill="#6a5a53" font-size="13">${t.from + i}</text>`).join('');
   names.forEach(([n, out, w], y) => {
     const Y = 28 + y * rh; s += `<text x="0" y="${Y + 20}" font-weight="${out ? 'bold' : 'normal'}">${esc(n)}</text>`;
     let prev = null;
@@ -154,7 +156,7 @@ function signals(ans, task, upto = 99) {
       if (i > upto) return;
       const X = left + i * cw, v = out ? got[n] : give[n], bad = out && want && want[n] !== v, unseen = out && !want;
       if (bad) s += `<rect x="${X}" y="${Y}" width="${cw}" height="${rh - 6}" fill="var(--wrong)"/>`;
-      if (unseen) { s += `<text x="${X + cw / 2}" y="${Y + 19}" text-anchor="middle" fill="#a8a2b2">·</text>`; prev = null; return; }
+      if (unseen) { s += `<text x="${X + cw / 2}" y="${Y + 19}" text-anchor="middle" fill="#a89c96">·</text>`; prev = null; return; }
       if (w === 1) { const hi = Y + 4, lo = Y + 24, yy = v ? hi : lo;
         s += `<path d="${prev !== null && prev !== v ? `M${X} ${prev ? hi : lo}V${yy}` : `M${X} ${yy}`}H${X + cw}" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`;
         if (bad) s += `<text x="${X + cw / 2}" y="${Y + 19}" text-anchor="middle" font-size="12.5" font-weight="bold">not ${want[n]}</text>`; }
@@ -179,9 +181,13 @@ function steps(ans, task, done = 4) {
 function sizes(ans, task) {
   if (!ans.size) return '';
   const big = Math.max(ans.size, task.size), box = (n, c) => { const s = Math.max(10, 110 * Math.sqrt(n / big)); return `<svg width="${s}" height="${s}"><rect x="1" y="1" width="${s - 2}" height="${s - 2}" fill="${c}" stroke="var(--ink)" stroke-width="2"/><path d="M${s * .2} ${s * .25}h${s * .5}v${s * .2}h${s * .12}v${s * .35}M${s * .2} ${s * .5}h${s * .3}v${s * .3}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="2"/></svg>`; };
-  return `<div class="sizes"><figure>${box(ans.size, works(ans.verdict) ? `var(--${ans.verdict})` : '#d9d4e2')}This answer<br><b>${ans.size}</b> transistors</figure><figure>${box(task.size, '#fff')}My design<br><b>${task.size}</b> transistors</figure></div>`;
+  return `<div class="sizes"><figure>${box(ans.size, works(ans.verdict) ? `var(--${ans.verdict})` : '#d8d2cd')}This answer<br><b>${ans.size}</b> transistors</figure><figure>${box(task.size, '#fff')}My design<br><b>${task.size}</b> transistors</figure></div>`;
 }
 
+// the little bit of Markdown the descriptions use: lists, steps and `names`
+const md = s => { const inline = x => esc(x).replace(/`([^`]+)`/g, '<b>$1</b>'); let out = '';
+  for (const l of s.split('\n')) { const m = l.match(/^(\s*)(?:-|(\d+)\.) (.*)/); if (m) out += `<div style="padding-left:${22 + m[1].length * 10}px;text-indent:-18px;margin:4px 0">${m[2] ? m[2] + '. ' : '•  '}${inline(m[3])}</div>`; else if (l.trim()) out += `<p style="margin:8px 0">${inline(l)}</p>`; }
+  return out; };
 const first = spec => spec.split('\n')[0];
 function told(ans) {
   const v = ans.verdict;
@@ -197,14 +203,14 @@ function sheet(play) {
   const draw = (done, upto) => {
     const over = done >= 4;
     $('#sheet').innerHTML = `<div class="top"><label>Chip <select id="pick">${groups}</select></label><span class="who">${esc(D.names[at.model])}, answer ${at.attempt + 1} of ${D.answers[at.model][at.task].length}</span></div>
-      <h2>${esc(task.title)}</h2><p class="say">${esc(first(task.spec))}</p>
+      <h2>${esc(task.title)}</h2><p class="say">${esc(first(task.spec)).replace(/`/g, '')}</p>
       <button class="main" id="run" ${over ? '' : 'disabled'}>${over ? 'Run the test' : 'Testing'}</button>
       ${at.after && list.length > 1 ? `<p class="tries" style="margin-top:14px">Tries: ${list.map((r, i) => `<button data-r="${i}" aria-pressed="${i === n}">${i + 1} ${works(r.verdict) ? '✓' : '×'}</button>`).join('')}</p>` : ''}
       ${steps(ans, task, done)}
       ${over ? told(ans) : ''}
       ${ans.trace && done > 1 ? `<h3>${task.clocked ? 'The signals, clock by clock' : 'What goes in and what comes out'}</h3>${signals(ans, task, upto)}` : ''}
       ${over ? sizes(ans, task) : ''}
-      <div style="margin-top:22px"><details><summary>What the model was asked</summary><div class="spec">${esc(task.spec)}</div></details>
+      <div style="margin-top:22px"><details><summary>What the model was asked</summary><div class="spec">${md(task.spec)}</div></details>
       ${n ? `<details><summary>What it was told after try ${n}</summary><pre>${esc(list[n - 1].told)}</pre></details>` : ''}
       <details><summary>The code it wrote</summary><pre class="code">${esc(ans.code)}</pre></details>
       <details><summary>My design</summary><pre class="code">${esc(task.reference)}</pre></details></div>
@@ -223,7 +229,7 @@ async function own(code) {
   docker = (await (await fetch('api/state')).json().catch(() => ({ docker:'no' }))).docker;
   const task = D.tasks[at.task], tips = { no:'This part needs Docker Desktop, because every new design is tested in a closed container. Start Docker, then restart this app.', 'can build':'The first time, the test tools have to be downloaded (about 500 MB).', building:'Downloading the test tools. This takes a few minutes.', failed:'The test tools could not be downloaded. Check your internet connection and try again.' };
   $('#sheet').innerHTML = `<div class="top"><button id="back">Back to the answers</button><label>Chip <select id="pick2">${Object.keys(D.tasks).map(t => `<option value="${t}" ${t === at.task ? 'selected' : ''}>${esc(D.tasks[t].title)}</option>`).join('')}</select></label></div>
-    <h2>Test your own design</h2><div class="spec">${esc(task.spec)}</div>
+    <h2>Test your own design</h2><div class="spec">${md(task.spec)}</div>
     <textarea id="code" spellcheck="false" aria-label="Your Verilog code">${esc(code ?? task.header + '\n\nendmodule\n')}</textarea>
     <div class="top">${docker === 'ready' ? '<button class="main" id="grade">Test it</button>' : ['can build', 'failed'].includes(docker) ? '<button class="main" id="build">Get the test tools</button>' : ''}<button id="good">Use my design</button><button id="bad">Use a broken one</button></div>
     ${docker === 'ready' ? '' : `<p>${tips[docker]}</p>`}<div id="got" aria-live="polite"></div>`;

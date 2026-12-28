@@ -42,6 +42,7 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 - **Settings:** temperature 0.7, top-p 0.95, top-k 40, at most 1,400 tokens, seeds from a hash of model, task, attempt and round.
 - **One shot and feedback share the first answer,** so the comparison is paired.
 - **Ranges** are 95% bootstrap ranges that draw the tasks again, not the attempts, because five attempts at one task are not independent.
+- **Design:** copper page, verdigris for what works, one round wafer with a square per answer, font Chakra Petch. The first version was yellow with Bahnschrift, both already used by other projects, so I changed it (claimed in `Projects/DESIGNS.md`).
 
 ## Downloads and licences
 | What | Size | Licence |
@@ -53,3 +54,4 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 | Qwen2.5-Coder 3B (Ollama, Q4_K_M) | 1.9 GB | Qwen Research Licence (non-commercial) |
 | Qwen3.5 4B (Q4) | already here, from support-desk | Apache-2.0 |
 | llama-server from the installed Ollama | already here | MIT |
+| Font Chakra Petch | 0.2 MB, in the repo | SIL OFL 1.1 |
