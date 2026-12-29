@@ -26,8 +26,8 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 2. [x] 30 tasks: description, reference design, separate golden model in Python, visible and hidden tests, planted bugs.
 3. [x] Audit of the grader.
 4. [x] Set up the feedback loop on the 10 practice tasks.
-5. [ ] The exam: 5 models, 20 tasks, up to 3 repairs.
-6. [ ] App, zip, documents, handoff.
+5. [x] The exam: 5 models, 20 tasks, up to 3 repairs.
+6. [x] App, zip, documents, handoff.
 
 ## Audit of the grader, first round (2026-12-28)
 Kept in `data/audit-first-version.jsonl`. 30 of 30 references right, 399 of 400 cheats right. Hand-planted bugs: 146 of 146 caught, one more was proven harmless. Automatic small changes: 842 of 845 caught, 12 more were proven harmless.
@@ -67,6 +67,26 @@ On the practice answers the check said "unknown" for 159 wrong designs, even for
 - **Earlier verdicts stayed the same.** Every answer stored by then was graded again with the changed grader: 1,419 of 1,419 exam answers got the same verdict and word for word the same feedback, and 395 of 395 practice answers with a stored grade got the same full grade.
 - **The missing 80 attempts** were run afterwards with the same settings (5 attempts, style `guide`, same seeds). The answer that caused the crash had not been saved, so the cause was found by rebuilding the crash with empty modules.
 - Models that were being tested at that moment were not disturbed: a running container keeps the grader it started with.
+
+## Third fault of my own: the formal check could be fooled (2026-12-29)
+While checking whether the compiler had refused any right designs, the formal check called a "Flickering button" design equal to mine, although its output simply copies the input. The design drives its own input wire. Yosys settles that by tying the wire to 0, and in the side-by-side circuit this also ties my design's input to 0, so nothing can differ. Fixed in `exam/prove.py`: a design with two drivers on one wire is never called equal. A test was added, and the audit, all grades and all proofs were done again: the audit totals and every exam number are identical, and no accepted answer was affected.
+
+## Results of the exam (2026-12-29)
+| Model | Attempts | One shot | With feedback | Same number of tries, no feedback |
+|---|---|---|---|---|
+| Qwen Coder 1.5B | 100 | 0% | 0% | 0% |
+| Qwen Coder 3B | 100 | 0% | 0% | 0% |
+| Qwen Coder 7B | 100 | 1% (0 to 3) | 6% (0 to 15) | 4% (0 to 12) |
+| Qwen 3.5 4B | 100 | 0% | 7% (1 to 14) | 0% |
+| **Qwen 3.5 4B, thinking first** | 80 | **5%** (0 to 14) | **16.3%** (4 to 30) | 10% (0 to 25) |
+
+- **Main number, as chosen before:** 5% to 16.3%, gain 11.3 points (2.5 to 22.5). Against blind retry 6.3 points (-6.3 to 18.8): not proven.
+- By difficulty, thinking model, one shot and with feedback: easy 20% and 60%, medium 0% and 3.6%, hard 0% and 0%.
+- Final designs of all 480 attempts: 26 work (all compact), 221 wrong, 181 not valid code, 50 never finished, 2 broke the rules.
+- 39 final designs passed the visible test, 13 of them failed the hidden one.
+- **Second opinion:** of 26 accepted answers 25 are proven equal to my design. One, a "Sensor sum", is not settled even after 25 minutes; no difference in the first 24 clocks. All 587 rejected answers that became gates are different.
+- **Was the compiler too strict?** (`exam/strict.py`, done after the scoring) 733 answers did not compile. Sent around Verilator to Yosys and the formal check: 390 are refused there too, 54 cannot be compared (mostly one wire driven from two places), 285 are different from my design, and 4 describe a right circuit, and all 4 break a rule of Verilog: a signal declared twice (2), a wire assigned like a register, a declaration in a forbidden place. Verilator also refuses some valid Verilog: names that are reserved only in the newer SystemVerilog, such as `byte` (20 answers), and `=` mixed with `<=` on one signal. None of those was a right design. The scores stay as they are.
+- **Second run:** all 1,663 different answers graded again from the start, the same in every field. Tolerance: none. This checks the grading. The models' answers themselves would vary, which the attempts and ranges cover.
 
 ## Decisions
 - **Split by task, fixed before any model ran:** 10 practice tasks for choosing the loop's settings, 20 exam tasks for the score. Some exam tasks are relatives of practice tasks (a fair and a sticky arbiter, a queue and a stack). Nothing is trained, only the wording of one message and the number of tries are chosen, so I accept that.

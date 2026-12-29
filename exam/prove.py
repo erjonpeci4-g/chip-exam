@@ -65,6 +65,9 @@ def compare(task_id, code, seconds=40):
         one, two = gates_of(task, task.reference, 'one', work), gates_of(task, code, 'two', work)
         if two is None:
             return {'proof': 'unknown', 'how': 'cannot be turned into gates'}
+        if 'conflicting' in (work / 'two' / 'check.txt').read_text():
+            # Yosys settles such a fight by tying the wire to 0. If it is an input, that ties the reference's input too, and all looks equal.
+            return {'proof': 'unknown', 'how': 'one wire is driven from two places'}
         for name, text in (('one.v', one), ('two.v', two), ('miter.v', miter(task)), ('m.ys', SCRIPT)):
             (work / name).write_text(text)
         text, status = run(['yosys', '-q', '-s', 'm.ys'], work, 60)

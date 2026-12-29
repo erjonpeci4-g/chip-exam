@@ -124,6 +124,12 @@ class RoomTests(unittest.TestCase):
         for _, code in t.broken():
             self.assertEqual(self.room.ask(t.id, code.replace('@(posedge clk)', '@(posedge clk or posedge rst)'), 'prove').result()['proof'], 'different')
 
+    def test_formal_check_is_not_fooled_by_a_design_that_drives_its_own_input(self):
+        """Yosys ties such an input to 0, for the reference too, and then everything looks equal. A model really wrote this."""
+        t = TASKS['debounce']
+        bad = header(t).rstrip() + '\n  assign clean = noisy;\n  assign waiting = 0;\n  always @(posedge clk) clean <= 0;\nendmodule\n'
+        self.assertNotEqual(self.room.ask(t.id, bad, 'prove').result()['proof'], 'same')
+
     def test_no_network_and_no_writing(self):
         name = self.room.name
         out = subprocess.run(['docker', 'exec', name, 'python3', '-c', 'import socket; socket.create_connection(("1.1.1.1", 80), 2)'], capture_output=True)

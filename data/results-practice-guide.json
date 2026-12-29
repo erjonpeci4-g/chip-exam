@@ -263,13 +263,15 @@
    ],
    "compact": 0.2333,
    "first_verdicts": {
-    "no_compile": 25,
-    "wrong": 5
+    "unfinished": 13,
+    "wrong": 5,
+    "no_compile": 12
    },
    "final_verdicts": {
-    "no_compile": 17,
+    "unfinished": 7,
     "wrong": 5,
     "compact": 7,
+    "no_compile": 10,
     "forbidden": 1
    },
    "by_level": {
@@ -375,7 +377,8 @@
    ],
    "compact": 0.4138,
    "first_verdicts": {
-    "no_compile": 20,
+    "unfinished": 14,
+    "no_compile": 6,
     "compact": 5,
     "not_buildable": 1,
     "wrong": 3
@@ -383,7 +386,8 @@
    "final_verdicts": {
     "compact": 12,
     "wrong": 9,
-    "no_compile": 8
+    "no_compile": 4,
+    "unfinished": 4
    },
    "by_level": {
     "easy": [
