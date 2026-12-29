@@ -30,7 +30,7 @@ The harder half of the project is the second question: **how do you know the exa
 1. **30 tasks** from easy (count the votes of five judges) to hard (a serial port, a divider, a lift). Each has a description, my own design, a second version of the right behaviour written in Python, a short example test, and a long hidden test.
 2. **A grader** with six possible results: broke the rules, not valid code, gives wrong results, cannot be built, works but too big, works.
 3. **A check of the grader.** I planted bugs in working designs and counted how many the hidden tests catch, and wrote cheating answers that must fail.
-4. **The exam.** Four small models that run on the laptop, 20 tasks, 5 attempts each. First one shot. Then, if the answer fails the short example test, the model sees the compiler message or the first wrong clock, and tries again, up to three times. It never sees anything from the hidden test.
+4. **The exam.** Four small models that run on the laptop, 20 tasks, 5 attempts each. First one shot. Then, if the answer fails the short example test, the model sees the compiler message or the example test with every wrong step marked, and tries again, up to three times. It never sees anything from the hidden test.
 
 ## How it was tested
 

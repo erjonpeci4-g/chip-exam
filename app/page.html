@@ -247,7 +247,7 @@ function trust() {
     <details><summary>How it works</summary><ul>
       <li>I wrote 30 small chips: a clear description, my own design, a second version in Python that says what is right, and hidden tests. 10 were used to set up the exam, and the 20 shown here only for the final score.</li>
       <li>Every model gave 5 answers to each of the 20 chips. It never saw the hidden tests.</li>
-      <li>"After seeing its mistakes" means: if an answer fails a short example test, the model sees the compiler messages or the first wrong clock and may try again, up to three times.</li>
+      <li>"After seeing its mistakes" means: if an answer fails a short example test, the model sees the compiler messages or the example test with every wrong step marked and may try again, up to three times.</li>
       <li>Verilator runs the design. Yosys turns it into gates, and the gates are tested again.</li>
       <li>Too big means more than 1.5 times the transistors of my design. Transistors are counted with textbook values per gate.</li></ul></details>
     <details><summary>What to be careful with</summary><ul>
