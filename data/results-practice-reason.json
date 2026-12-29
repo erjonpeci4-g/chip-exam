@@ -1,0 +1,448 @@
+{
+ "split": "practice",
+ "style": "reason",
+ "models": {
+  "qwen2.5-coder-7b": {
+   "attempts": 30,
+   "one_shot": [
+    0.0333,
+    0,
+    0.1
+   ],
+   "feedback": [
+    0.1,
+    0,
+    0.3
+   ],
+   "retry": [
+    0.1,
+    0,
+    0.3
+   ],
+   "gain": [
+    0.0667,
+    0,
+    0.2
+   ],
+   "gain_over_retry": [
+    0,
+    0,
+    0
+   ],
+   "after_round": [
+    0.0333,
+    0.1,
+    0.1,
+    0.1
+   ],
+   "compact": 0.1,
+   "first_verdicts": {
+    "compact": 1,
+    "wrong": 18,
+    "not_buildable": 1,
+    "no_compile": 10
+   },
+   "final_verdicts": {
+    "compact": 3,
+    "not_buildable": 2,
+    "wrong": 23,
+    "no_compile": 2
+   },
+   "by_level": {
+    "easy": [
+     0.0833,
+     0.25
+    ],
+    "medium": [
+     0,
+     0
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "vote_panel": [
+     0.3333333333333333,
+     1
+    ],
+    "lead_zeros": [
+     0,
+     0
+    ],
+    "button_edge": [
+     0,
+     0
+    ],
+    "dimmer": [
+     0,
+     0
+    ],
+    "crossing": [
+     0,
+     0
+    ],
+    "sticky_arbiter": [
+     0,
+     0
+    ],
+    "stack4": [
+     0,
+     0
+    ],
+    "secret_knock": [
+     0,
+     0
+    ],
+    "speed_limit": [
+     0,
+     0
+    ],
+    "shift_in": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 1,
+   "passed_visible": 4,
+   "size_ratio": {
+    "median": 1.18,
+    "max": 1.18,
+    "smaller_than_mine": 0,
+    "of": 3
+   },
+   "cut_off": 0,
+   "tokens": 39288
+  },
+  "qwen2.5-coder-3b": {
+   "attempts": 30,
+   "one_shot": [
+    0.0667,
+    0,
+    0.2
+   ],
+   "feedback": [
+    0.0667,
+    0,
+    0.2
+   ],
+   "retry": [
+    0.1,
+    0,
+    0.3
+   ],
+   "gain": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gain_over_retry": [
+    -0.0333,
+    -0.1,
+    0
+   ],
+   "after_round": [
+    0.0667,
+    0.0667,
+    0.0667,
+    0.0667
+   ],
+   "compact": 0.0667,
+   "first_verdicts": {
+    "compact": 2,
+    "wrong": 12,
+    "no_compile": 15,
+    "forbidden": 1
+   },
+   "final_verdicts": {
+    "compact": 2,
+    "wrong": 18,
+    "no_compile": 10
+   },
+   "by_level": {
+    "easy": [
+     0.1667,
+     0.1667
+    ],
+    "medium": [
+     0,
+     0
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "vote_panel": [
+     0.6666666666666666,
+     0.6666666666666666
+    ],
+    "lead_zeros": [
+     0,
+     0
+    ],
+    "button_edge": [
+     0,
+     0
+    ],
+    "dimmer": [
+     0,
+     0
+    ],
+    "crossing": [
+     0,
+     0
+    ],
+    "sticky_arbiter": [
+     0,
+     0
+    ],
+    "stack4": [
+     0,
+     0
+    ],
+    "secret_knock": [
+     0,
+     0
+    ],
+    "speed_limit": [
+     0,
+     0
+    ],
+    "shift_in": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 0,
+   "passed_visible": 2,
+   "size_ratio": {
+    "median": 1.0,
+    "max": 1.0,
+    "smaller_than_mine": 0,
+    "of": 2
+   },
+   "cut_off": 0,
+   "tokens": 42387
+  },
+  "qwen3.5-4b": {
+   "attempts": 30,
+   "one_shot": [
+    0,
+    0,
+    0
+   ],
+   "feedback": [
+    0,
+    0,
+    0
+   ],
+   "retry": [
+    0,
+    0,
+    0
+   ],
+   "gain": [
+    0,
+    0,
+    0
+   ],
+   "gain_over_retry": [
+    0,
+    0,
+    0
+   ],
+   "after_round": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "compact": 0,
+   "first_verdicts": {
+    "wrong": 8,
+    "no_compile": 22
+   },
+   "final_verdicts": {
+    "wrong": 8,
+    "no_compile": 22
+   },
+   "by_level": {
+    "easy": [
+     0,
+     0
+    ],
+    "medium": [
+     0,
+     0
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "vote_panel": [
+     0,
+     0
+    ],
+    "lead_zeros": [
+     0,
+     0
+    ],
+    "button_edge": [
+     0,
+     0
+    ],
+    "dimmer": [
+     0,
+     0
+    ],
+    "crossing": [
+     0,
+     0
+    ],
+    "sticky_arbiter": [
+     0,
+     0
+    ],
+    "stack4": [
+     0,
+     0
+    ],
+    "secret_knock": [
+     0,
+     0
+    ],
+    "speed_limit": [
+     0,
+     0
+    ],
+    "shift_in": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 0,
+   "passed_visible": 0,
+   "size_ratio": null,
+   "cut_off": 13,
+   "tokens": 24824
+  },
+  "qwen3.5-4b-thinking": {
+   "attempts": 23,
+   "one_shot": [
+    0,
+    0,
+    0
+   ],
+   "feedback": [
+    0,
+    0,
+    0
+   ],
+   "retry": [
+    0,
+    0,
+    0
+   ],
+   "gain": [
+    0,
+    0,
+    0
+   ],
+   "gain_over_retry": [
+    0,
+    0,
+    0
+   ],
+   "after_round": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "compact": 0,
+   "first_verdicts": {
+    "no_compile": 22,
+    "wrong": 1
+   },
+   "final_verdicts": {
+    "no_compile": 22,
+    "wrong": 1
+   },
+   "by_level": {
+    "easy": [
+     0,
+     0
+    ],
+    "medium": [
+     0,
+     0
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "vote_panel": [
+     0,
+     0
+    ],
+    "lead_zeros": [
+     0,
+     0
+    ],
+    "button_edge": [
+     0,
+     0
+    ],
+    "dimmer": [
+     0,
+     0
+    ],
+    "crossing": [
+     0,
+     0
+    ],
+    "sticky_arbiter": [
+     0,
+     0
+    ],
+    "stack4": [
+     0,
+     0
+    ],
+    "secret_knock": [
+     0,
+     0
+    ],
+    "speed_limit": [
+     0,
+     0
+    ],
+    "shift_in": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 0,
+   "passed_visible": 0,
+   "size_ratio": null,
+   "cut_off": 22,
+   "tokens": 155233
+  }
+ },
+ "second_opinion": {
+  "accepted": {
+   "same": 4
+  },
+  "rejected": {
+   "unknown": 88,
+   "different": 21
+  }
+ }
+}

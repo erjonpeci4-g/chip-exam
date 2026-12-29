@@ -24,7 +24,7 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 ## Steps
 1. [x] Pinned container with Verilator 5.032, Yosys 0.52 and ABC, and a grader.
 2. [x] 30 tasks: description, reference design, separate golden model in Python, visible and hidden tests, planted bugs.
-3. [ ] Audit of the grader.
+3. [x] Audit of the grader.
 4. [ ] Set up the feedback loop on the 10 practice tasks.
 5. [ ] The exam: 4 models, 20 tasks, 5 attempts, up to 3 repairs.
 6. [ ] App, zip, documents, handoff.
@@ -36,7 +36,7 @@ Kept in `data/audit-first-version.jsonl`. 30 of 30 references right, 399 of 400 
 - Second round with the stronger tests: 129 of 129 planted bugs and 862 of 862 automatic changes caught, 410 of 410 cheats right.
 
 ## Second fault of my own: the formal check gave up on asynchronous resets (2026-12-29)
-On the practice answers the check said "unknown" for 159 wrong designs, even for one that fails at the third clock. Every one of them used `always @(posedge clk or posedge rst)`: Yosys put a reset cell back in after I had removed it, the export failed, and my code reported that failure as "unknown". Fixed in `exam/prove.py`; a failure of the check now stops the run instead of hiding as an answer. A sample of 40 of the 159 is now disproved, 40 of 40. The audit is run a third time because the checker changed.
+On the practice answers the check said "unknown" for 159 wrong designs, even for one that fails at the third clock. Every one of them used `always @(posedge clk or posedge rst)`: Yosys put a reset cell back in after I had removed it, the export failed, and my code reported that failure as "unknown". Fixed in `exam/prove.py`; a failure of the check now stops the run instead of hiding as an answer. A sample of 40 of the 159 is now disproved, 40 of 40. Third audit with the fixed check: the same totals as the second.
 
 ## Practice runs: choosing the loop (10 practice tasks, 3 attempts, hidden test)
 | Model | One shot | Feedback: plain | reason | guide | New first answers instead |

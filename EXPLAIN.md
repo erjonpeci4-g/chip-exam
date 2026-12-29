@@ -34,7 +34,12 @@ The harder half of the project is the second question: **how do you know the exa
 
 ## How it was tested
 
-@@TESTED@@
+The exam had to pass its own exam first.
+
+- **Planted bugs.** Take a design that works and break one small thing: a `<` becomes `<=`, a counter starts at 1 instead of 0. A good hidden test must notice. I wrote 130 such bugs by hand, and a program made 874 more.
+- **Bugs that are not bugs.** 13 of these changes make no difference to the behaviour. I did not just assume that: ABC proved it for every possible input. The other 991 are real bugs, and the hidden tests catch **991 of 991**. The short example test alone catches 846, so without the hidden test about one in seven would slip through.
+- **Cheats.** 410 answers that try to trick the exam: remember the example test, write the result file themselves, stop the simulation early, work only in the simulator, waste transistors. All 410 get the grade they deserve.
+- **Two versions.** The right behaviour exists twice, once in Verilog and once in Python, written in different ways. If they disagree, one of them is wrong.
 
 ## The result
 
@@ -42,7 +47,10 @@ The harder half of the project is the second question: **how do you know the exa
 
 ## What went wrong on the way
 
-@@WRONG@@
+- **My first design for "Zeros in front" was wrong.** The Python version disagreed with it, which is exactly why there are two versions.
+- **The first hidden tests missed 3 bugs.** All three were wrong starting values after a reset, in the lock and the serial port. The reason was the same each time: every test began in the same way after a reset. Now half of the extra tests start somewhere in the middle.
+- **A result that was too good.** In a practice run, feedback took one model from 0% to 25%. In truth its first answers had been cut off by my own length limit, so they could not pass. I raised the limit and threw the numbers away.
+- **The mathematical check gave up without saying so.** It answered "unknown" for 159 practice designs. All of them used one common way to write a reset, and my script lost its error message. Now an error stops the run.
 
 ## The limits
 
