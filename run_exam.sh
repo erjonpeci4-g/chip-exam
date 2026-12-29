@@ -10,4 +10,5 @@ turn qwen3.5-4b-thinking 4 80
 turn qwen3.5-4b 5 80
 turn qwen3.5-4b-thinking 4 80
 turn qwen3.5-4b-thinking 4 80
+turn qwen2.5-coder-1.5b 5 60  # a model that stopped early gets a second chance
 grep -v gpu exam.log

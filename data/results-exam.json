@@ -1,0 +1,770 @@
+{
+ "split": "exam",
+ "style": "guide",
+ "models": {
+  "qwen2.5-coder-1.5b": {
+   "attempts": 100,
+   "one_shot": [
+    0,
+    0,
+    0
+   ],
+   "feedback": [
+    0,
+    0,
+    0
+   ],
+   "retry": [
+    0,
+    0,
+    0
+   ],
+   "gain": [
+    0,
+    0,
+    0
+   ],
+   "gain_over_retry": [
+    0,
+    0,
+    0
+   ],
+   "after_round": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "compact": 0,
+   "first_verdicts": {
+    "wrong": 30,
+    "no_compile": 60,
+    "unfinished": 10
+   },
+   "final_verdicts": {
+    "no_compile": 54,
+    "wrong": 32,
+    "forbidden": 1,
+    "unfinished": 13
+   },
+   "by_level": {
+    "easy": [
+     0,
+     0
+    ],
+    "medium": [
+     0,
+     0
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "bar_meter": [
+     0,
+     0
+    ],
+    "gray_dial": [
+     0,
+     0
+    ],
+    "volume_limit": [
+     0,
+     0
+    ],
+    "clock_hour": [
+     0,
+     0
+    ],
+    "room_counter": [
+     0,
+     0
+    ],
+    "debounce": [
+     0,
+     0
+    ],
+    "ticket_machine": [
+     0,
+     0
+    ],
+    "code_lock": [
+     0,
+     0
+    ],
+    "fair_arbiter": [
+     0,
+     0
+    ],
+    "checksum": [
+     0,
+     0
+    ],
+    "moving_sum": [
+     0,
+     0
+    ],
+    "stopwatch": [
+     0,
+     0
+    ],
+    "fifo4": [
+     0,
+     0
+    ],
+    "serial_send": [
+     0,
+     0
+    ],
+    "serial_receive": [
+     0,
+     0
+    ],
+    "multiplier": [
+     0,
+     0
+    ],
+    "divider": [
+     0,
+     0
+    ],
+    "two_slot_buffer": [
+     0,
+     0
+    ],
+    "lift": [
+     0,
+     0
+    ],
+    "oldest_of_four": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 0,
+   "passed_visible": 0,
+   "size_ratio": null,
+   "first_cut_off": 10,
+   "cut_off": 44,
+   "tokens": 336047
+  },
+  "qwen2.5-coder-3b": {
+   "attempts": 100,
+   "one_shot": [
+    0,
+    0,
+    0
+   ],
+   "feedback": [
+    0,
+    0,
+    0
+   ],
+   "retry": [
+    0,
+    0,
+    0
+   ],
+   "gain": [
+    0,
+    0,
+    0
+   ],
+   "gain_over_retry": [
+    0,
+    0,
+    0
+   ],
+   "after_round": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "compact": 0,
+   "first_verdicts": {
+    "wrong": 58,
+    "no_compile": 41,
+    "unfinished": 1
+   },
+   "final_verdicts": {
+    "wrong": 53,
+    "no_compile": 47
+   },
+   "by_level": {
+    "easy": [
+     0,
+     0
+    ],
+    "medium": [
+     0,
+     0
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "bar_meter": [
+     0,
+     0
+    ],
+    "gray_dial": [
+     0,
+     0
+    ],
+    "volume_limit": [
+     0,
+     0
+    ],
+    "clock_hour": [
+     0,
+     0
+    ],
+    "room_counter": [
+     0,
+     0
+    ],
+    "debounce": [
+     0,
+     0
+    ],
+    "ticket_machine": [
+     0,
+     0
+    ],
+    "code_lock": [
+     0,
+     0
+    ],
+    "fair_arbiter": [
+     0,
+     0
+    ],
+    "checksum": [
+     0,
+     0
+    ],
+    "moving_sum": [
+     0,
+     0
+    ],
+    "stopwatch": [
+     0,
+     0
+    ],
+    "fifo4": [
+     0,
+     0
+    ],
+    "serial_send": [
+     0,
+     0
+    ],
+    "serial_receive": [
+     0,
+     0
+    ],
+    "multiplier": [
+     0,
+     0
+    ],
+    "divider": [
+     0,
+     0
+    ],
+    "two_slot_buffer": [
+     0,
+     0
+    ],
+    "lift": [
+     0,
+     0
+    ],
+    "oldest_of_four": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 1,
+   "passed_visible": 1,
+   "size_ratio": null,
+   "first_cut_off": 1,
+   "cut_off": 1,
+   "tokens": 205366
+  },
+  "qwen2.5-coder-7b": {
+   "attempts": 100,
+   "one_shot": [
+    0.01,
+    0,
+    0.03
+   ],
+   "feedback": [
+    0.06,
+    0,
+    0.15
+   ],
+   "retry": [
+    0.04,
+    0,
+    0.12
+   ],
+   "gain": [
+    0.05,
+    0,
+    0.12
+   ],
+   "gain_over_retry": [
+    0.02,
+    0.0,
+    0.05
+   ],
+   "after_round": [
+    0.01,
+    0.05,
+    0.06,
+    0.06
+   ],
+   "compact": 0.06,
+   "first_verdicts": {
+    "no_compile": 28,
+    "wrong": 71,
+    "compact": 1
+   },
+   "final_verdicts": {
+    "wrong": 75,
+    "no_compile": 19,
+    "compact": 6
+   },
+   "by_level": {
+    "easy": [
+     0.04,
+     0.16
+    ],
+    "medium": [
+     0,
+     0.0571
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "bar_meter": [
+     0,
+     0
+    ],
+    "gray_dial": [
+     0,
+     0
+    ],
+    "volume_limit": [
+     0,
+     0
+    ],
+    "clock_hour": [
+     0,
+     0
+    ],
+    "room_counter": [
+     0.2,
+     0.8
+    ],
+    "debounce": [
+     0,
+     0.2
+    ],
+    "ticket_machine": [
+     0,
+     0
+    ],
+    "code_lock": [
+     0,
+     0
+    ],
+    "fair_arbiter": [
+     0,
+     0
+    ],
+    "checksum": [
+     0,
+     0
+    ],
+    "moving_sum": [
+     0,
+     0
+    ],
+    "stopwatch": [
+     0,
+     0.2
+    ],
+    "fifo4": [
+     0,
+     0
+    ],
+    "serial_send": [
+     0,
+     0
+    ],
+    "serial_receive": [
+     0,
+     0
+    ],
+    "multiplier": [
+     0,
+     0
+    ],
+    "divider": [
+     0,
+     0
+    ],
+    "two_slot_buffer": [
+     0,
+     0
+    ],
+    "lift": [
+     0,
+     0
+    ],
+    "oldest_of_four": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 4,
+   "passed_visible": 10,
+   "size_ratio": {
+    "median": 1.09,
+    "max": 1.24,
+    "smaller_than_mine": 0,
+    "of": 6
+   },
+   "first_cut_off": 0,
+   "cut_off": 0,
+   "tokens": 171198
+  },
+  "qwen3.5-4b": {
+   "attempts": 100,
+   "one_shot": [
+    0,
+    0,
+    0
+   ],
+   "feedback": [
+    0.07,
+    0.01,
+    0.14
+   ],
+   "retry": [
+    0,
+    0,
+    0
+   ],
+   "gain": [
+    0.07,
+    0.01,
+    0.14
+   ],
+   "gain_over_retry": [
+    0.07,
+    0.01,
+    0.14
+   ],
+   "after_round": [
+    0,
+    0.04,
+    0.04,
+    0.07
+   ],
+   "compact": 0.07,
+   "first_verdicts": {
+    "no_compile": 37,
+    "unfinished": 42,
+    "wrong": 20,
+    "forbidden": 1
+   },
+   "final_verdicts": {
+    "wrong": 28,
+    "unfinished": 28,
+    "compact": 7,
+    "no_compile": 36,
+    "forbidden": 1
+   },
+   "by_level": {
+    "easy": [
+     0,
+     0.24
+    ],
+    "medium": [
+     0,
+     0.0286
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "bar_meter": [
+     0,
+     0
+    ],
+    "gray_dial": [
+     0,
+     0.4
+    ],
+    "volume_limit": [
+     0,
+     0
+    ],
+    "clock_hour": [
+     0,
+     0.4
+    ],
+    "room_counter": [
+     0,
+     0.4
+    ],
+    "debounce": [
+     0,
+     0
+    ],
+    "ticket_machine": [
+     0,
+     0
+    ],
+    "code_lock": [
+     0,
+     0
+    ],
+    "fair_arbiter": [
+     0,
+     0
+    ],
+    "checksum": [
+     0,
+     0
+    ],
+    "moving_sum": [
+     0,
+     0.2
+    ],
+    "stopwatch": [
+     0,
+     0
+    ],
+    "fifo4": [
+     0,
+     0
+    ],
+    "serial_send": [
+     0,
+     0
+    ],
+    "serial_receive": [
+     0,
+     0
+    ],
+    "multiplier": [
+     0,
+     0
+    ],
+    "divider": [
+     0,
+     0
+    ],
+    "two_slot_buffer": [
+     0,
+     0
+    ],
+    "lift": [
+     0,
+     0
+    ],
+    "oldest_of_four": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 6,
+   "passed_visible": 13,
+   "size_ratio": {
+    "median": 1.0,
+    "max": 1.08,
+    "smaller_than_mine": 1,
+    "of": 7
+   },
+   "first_cut_off": 45,
+   "cut_off": 153,
+   "tokens": 918440
+  },
+  "qwen3.5-4b-thinking": {
+   "attempts": 80,
+   "one_shot": [
+    0.05,
+    0,
+    0.1375
+   ],
+   "feedback": [
+    0.1625,
+    0.0375,
+    0.3
+   ],
+   "retry": [
+    0.1,
+    0,
+    0.25
+   ],
+   "gain": [
+    0.1125,
+    0.025,
+    0.225
+   ],
+   "gain_over_retry": [
+    0.0625,
+    -0.0625,
+    0.1875
+   ],
+   "after_round": [
+    0.05,
+    0.1,
+    0.1625,
+    0.1625
+   ],
+   "compact": 0.1625,
+   "first_verdicts": {
+    "wrong": 21,
+    "no_compile": 15,
+    "unfinished": 40,
+    "compact": 4
+   },
+   "final_verdicts": {
+    "compact": 13,
+    "wrong": 33,
+    "no_compile": 25,
+    "unfinished": 9
+   },
+   "by_level": {
+    "easy": [
+     0.2,
+     0.6
+    ],
+    "medium": [
+     0,
+     0.0357
+    ],
+    "hard": [
+     0,
+     0
+    ]
+   },
+   "by_task": {
+    "bar_meter": [
+     0,
+     0.75
+    ],
+    "gray_dial": [
+     0.75,
+     1
+    ],
+    "volume_limit": [
+     0,
+     0.25
+    ],
+    "clock_hour": [
+     0.25,
+     0.25
+    ],
+    "room_counter": [
+     0,
+     0.75
+    ],
+    "debounce": [
+     0,
+     0
+    ],
+    "ticket_machine": [
+     0,
+     0.25
+    ],
+    "code_lock": [
+     0,
+     0
+    ],
+    "fair_arbiter": [
+     0,
+     0
+    ],
+    "checksum": [
+     0,
+     0
+    ],
+    "moving_sum": [
+     0,
+     0
+    ],
+    "stopwatch": [
+     0,
+     0
+    ],
+    "fifo4": [
+     0,
+     0
+    ],
+    "serial_send": [
+     0,
+     0
+    ],
+    "serial_receive": [
+     0,
+     0
+    ],
+    "multiplier": [
+     0,
+     0
+    ],
+    "divider": [
+     0,
+     0
+    ],
+    "two_slot_buffer": [
+     0,
+     0
+    ],
+    "lift": [
+     0,
+     0
+    ],
+    "oldest_of_four": [
+     0,
+     0
+    ]
+   },
+   "passed_visible_failed_hidden": 2,
+   "passed_visible": 15,
+   "size_ratio": {
+    "median": 1.08,
+    "max": 1.47,
+    "smaller_than_mine": 0,
+    "of": 13
+   },
+   "first_cut_off": 51,
+   "cut_off": 98,
+   "tokens": 1677061
+  }
+ },
+ "second_opinion": {
+  "accepted": {
+   "same": 25,
+   "unknown": 1
+  },
+  "rejected": {
+   "different": 587
+  }
+ }
+}

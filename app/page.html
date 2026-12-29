@@ -283,7 +283,7 @@ document.addEventListener('change', e => {
 });
 fetch('data.json').then(r => r.json()).then(d => {
   D = d; at.model = best_model(); const r = D.results.models[at.model];
-  $('#line').innerHTML = `Can a small AI model design a chip that works? Every square is one answer, tested for real. The best one gets <b>${pct(r.one_shot[0])}</b> right at first, and <b>${pct(r.feedback[0])}</b> after seeing its own mistakes.`;
+  $('#line').innerHTML = `Can a small AI model design a chip that works? Every square is one answer, tested for real. The best one gets <b>${pct(r.one_shot[0])}</b> right at first, and <b>${pct(r.feedback[0])}</b> after seeing its own mistakes. Just trying again, without being told anything, gets ${pct(r.retry[0])}.`;
   // open on an answer that failed at first and works after feedback, so the page shows both
   const good = exam().flatMap(t => D.answers[at.model][t].map((r, a) => [t, a, r])).filter(([t, a, r]) => r.length > 1 && r[0].verdict === 'wrong' && r[r.length - 1].verdict === 'compact');
   const start = good.sort((a, b) => D.tasks[b[0]].number - D.tasks[a[0]].number)[0] || [exam()[0], 0];

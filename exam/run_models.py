@@ -3,7 +3,7 @@
 python C:/Users/erjon/Projects/gpu.py chip-exam python -m exam.run_models <model> <split> [--attempts 5] [--style plain] [--minutes 80]
 
 Every attempt starts with a one-shot answer. If that answer fails the visible check, the model is shown the compiler
-messages or the first wrong clock and may try again, up to 3 times. So "one shot" and "with feedback" share the same
+messages or its results on the example test and may try again, up to 3 times. So "one shot" and "with feedback" share the same
 first answer, and any difference comes from the feedback. The hidden tests are not used here at all.
 Everything is saved after each answer, and a second run goes on where the first one stopped.
 """
