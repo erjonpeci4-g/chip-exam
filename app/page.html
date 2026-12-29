@@ -9,7 +9,7 @@
 @font-face { font-family:Petch; src:url(fonts/ChakraPetch-Regular.ttf); font-weight:400 }
 @font-face { font-family:Petch; src:url(fonts/ChakraPetch-Bold.ttf); font-weight:700 }
 :root { --room:#d28c60; --ink:#26140e; --paper:#f4f6f3;
-  --compact:#5fcfb4; --too_big:#8fb8f5; --wrong:#ff5f6d; --not_buildable:#f4d35e; --no_compile:#a39a96; --forbidden:#a39a96;
+  --compact:#5fcfb4; --too_big:#8fb8f5; --wrong:#ff5f6d; --not_buildable:#f4d35e; --no_compile:#a39a96; --forbidden:#a39a96; --unfinished:#d9d0ca;
   font-family: Petch, system-ui, sans-serif; font-size:17px; line-height:1.4; color:var(--ink) }
 * { box-sizing:border-box }
 body { margin:0; background:var(--room) }
@@ -107,8 +107,8 @@ textarea { width:100%; min-height:330px; font:14px/1.5 Consolas, "Cascadia Mono"
 </main>
 <script>
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KINDS = { compact:'Works', too_big:'Works, but too big', wrong:'Gives wrong results', not_buildable:'Cannot be built', no_compile:'Is not valid code', forbidden:'Broke the rules' };
-const MARK = { compact:'', too_big:'+', wrong:'×', not_buildable:'!', no_compile:'–', forbidden:'–' };
+const KINDS = { compact:'Works', too_big:'Works, but too big', wrong:'Gives wrong results', not_buildable:'Cannot be built', no_compile:'Is not valid code', unfinished:'Never finished', forbidden:'Broke the rules' };
+const MARK = { compact:'', too_big:'+', wrong:'×', not_buildable:'!', no_compile:'–', unfinished:'…', forbidden:'–' };
 const pct = x => Math.round(x * 100) + '%', works = v => D.works.includes(v);
 let D, at = { model:null, task:null, attempt:0, after:1, round:null }, timer, docker = 'no';
 
@@ -117,14 +117,14 @@ const shown = r => at.after ? r[r.length - 1] : r[0];
 const exam = () => Object.keys(D.tasks).filter(t => D.tasks[t].split === 'exam');
 
 function wafer() {
-  // 100 dies in the middle of a round wafer, one row of five per chip, two chips next to each other
-  const rows = [6, 8, 10, 10, 10, 12, 10, 10, 10, 8, 6], tasks = exam(), cells = [];
+  // the dies sit in the middle of a round wafer, the answers to one chip next to each other
+  const tasks = exam(), cells = [];
   tasks.forEach((t, i) => D.answers[at.model][t].forEach((r, a) => cells.push([t, a, r])));
-  const w = 40, h = 42; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#6b4636"/><stop offset=".55" stop-color="#38211a"/><stop offset="1" stop-color="#1f110c"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
+  const rows = cells.length > 80 ? [6, 8, 10, 10, 10, 12, 10, 10, 10, 8, 6] : [4, 8, 8, 12, 12, 12, 12, 8, 4], w = 40, h = 42, high = 280 - rows.length * h / 2; let k = 0, out = '<defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#6b4636"/><stop offset=".55" stop-color="#38211a"/><stop offset="1" stop-color="#1f110c"/></radialGradient><clipPath id="c"><circle cx="280" cy="280" r="270"/></clipPath></defs>';
   out += '<path d="M280 6a274 274 0 1 1-.1 0z" fill="url(#g)"/><path d="M262 556h36l-18-14z" fill="var(--room)"/>';
-  out += '<g clip-path="url(#c)" stroke="#fff" stroke-opacity=".09">' + [...Array(16)].map((_, i) => `<path d="M${40 + (i - 1) * w} 0V560M0 ${49 + (i - 1) * h}H560"/>`).join('') + '</g>';
+  out += '<g clip-path="url(#c)" stroke="#fff" stroke-opacity=".09">' + [...Array(16)].map((_, i) => `<path d="M${40 + (i - 1) * w} 0V560M0 ${high + (i - 3) * h}H560"/>`).join('') + '</g>';
   rows.forEach((n, y) => { for (let x = 0; x < n && k < cells.length; x++, k++) {
-    const [t, a, r] = cells[k], v = shown(r).verdict, px = 280 - n * w / 2 + x * w, py = 49 + y * h, me = t === at.task && a === at.attempt, mine = t === at.task;
+    const [t, a, r] = cells[k], v = shown(r).verdict, px = 280 - n * w / 2 + x * w, py = high + y * h, me = t === at.task && a === at.attempt, mine = t === at.task;
     out += `<g class="die" tabindex="0" role="button" data-t="${t}" data-a="${a}" aria-label="${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}"><title>${esc(D.tasks[t].title)}, answer ${a + 1}: ${KINDS[v]}</title>
       <rect class="f" x="${px + 3}" y="${py + 3}" width="${w - 6}" height="${h - 6}" fill="var(--${v})" ${me ? 'stroke="#fff" stroke-width="4"' : mine ? 'stroke="#fff" stroke-width="1.8"' : ''}/>
       <path d="M${px + 8} ${py + 10}h${w - 22}v7h6v10" fill="none" stroke="#26140e" stroke-opacity=".28" stroke-width="1.6"/>
@@ -170,9 +170,9 @@ function signals(ans, task, upto = 99) {
 }
 
 function steps(ans, task, done = 4) {
-  const v = ans.verdict, r = ans.size && ans.size / task.size, stop = { no_compile:0, forbidden:0, wrong:1, not_buildable:2, too_big:3 }[v] ?? 4;
+  const v = ans.verdict, r = ans.size && ans.size / task.size, stop = { no_compile:0, unfinished:0, forbidden:0, wrong:1, not_buildable:2, too_big:3 }[v] ?? 4;
   const good = ['No errors', 'Every test clock right', 'It turns into real gates', r ? `${r.toFixed(2)} times my design` : ''];
-  const bad = [v === 'forbidden' ? 'Uses forbidden code' : 'The compiler refuses it', ans.why && /never/.test(ans.why) ? 'The test never finished' : `${ans.hidden?.wrong || ans.visible?.wrong || ''} of ${ans.hidden?.wrong ? ans.hidden.cycles : ans.visible?.cycles || ''} test clocks wrong`, 'No real chip can do this', `${r ? r.toFixed(1) : ''} times my design`];
+  const bad = [v === 'unfinished' ? 'The design was never finished' : v === 'forbidden' ? 'Uses forbidden code' : 'The compiler refuses it', ans.why && /never/.test(ans.why) ? 'The test never finished' : `${ans.hidden?.wrong || ans.visible?.wrong || ''} of ${ans.hidden?.wrong ? ans.hidden.cycles : ans.visible?.cycles || ''} test clocks wrong`, 'No real chip can do this', `${r ? r.toFixed(1) : ''} times my design`];
   return '<div class="steps">' + ['Valid code', 'Works', 'Can be built', 'Small'].map((n, i) =>
     i >= done || i > stop ? `<div class="idle"><b>${n}</b><span>${i >= done ? 'Testing' : 'Not reached'}</span></div>`
       : i === stop ? `<div style="background:var(--${v})"><b>${n}: no</b><span>${bad[i]}</span></div>` : `<div style="background:var(--compact)"><b>${n}: yes</b><span>${good[i]}</span></div>`).join('') + '</div>';
@@ -192,6 +192,7 @@ const first = spec => spec.split('\n')[0];
 function told(ans) {
   const v = ans.verdict;
   if (v === 'no_compile') return `<h3>What the compiler said</h3><pre>${esc((ans.errors || []).join('\n'))}</pre>`;
+  if (v === 'unfinished') return '<p class="say">The model used up its whole answer (about 3,000 words of space) and never got to the end. Open the code to see why.</p>';
   if (v === 'forbidden' || v === 'not_buildable') return `<p class="say">${esc(ans.why)}.</p>`;
   return '';
 }
@@ -239,20 +240,20 @@ const post = (path, body) => fetch(path, { method:'POST', headers:{ 'Content-Typ
 
 function trust() {
   const a = D.audit, p = { planted:a.bug.planted + a.mutant.planted, right:a.bug.right + a.mutant.right, visible:a.bug.visible + a.mutant.visible }, s = D.results.second_opinion, ok = s.accepted;
-  const sum = o => Object.values(o).reduce((x, y) => x + y, 0), best = best_model(), r = D.results.models[best];
+  const sum = o => Object.values(o).reduce((x, y) => x + y, 0), best = best_model(), r = D.results.models[best], tries = Object.keys(D.names).map(m => D.answers[m][exam()[0]].length);
   $('#trust').innerHTML = `<h2>Can you trust the exam?</h2><div class="facts">
     <p><b>${p.right.toLocaleString('en')} of ${p.planted.toLocaleString('en')}</b>bugs I planted in working chips were caught. The short example test the models see catches ${pct(p.visible / p.planted)}.</p>
     <p><b>${a.cheat.right} of ${a.cheat.planted}</b>answers that try to cheat or fail in a special way were graded as they should be.</p>
     <p><b>${ok.different || 0} of ${sum(ok)}</b>designs the exam accepted were shown to be wrong by a separate mathematical check. It proved ${ok.same || 0} right${ok.unknown ? ` and could not decide ${ok.unknown}` : ''}.</p></div>
     <details><summary>How it works</summary><ul>
       <li>I wrote 30 small chips: a clear description, my own design, a second version in Python that says what is right, and hidden tests. 10 were used to set up the exam, and the 20 shown here only for the final score.</li>
-      <li>Every model gave 5 answers to each of the 20 chips. It never saw the hidden tests.</li>
+      <li>Every model gave ${Math.min(...tries) === Math.max(...tries) ? tries[0] : Math.min(...tries) + ' or ' + Math.max(...tries)} answers to each of the 20 chips. It never saw the hidden tests.</li>
       <li>"After seeing its mistakes" means: if an answer fails a short example test, the model sees the compiler messages or the example test with every wrong step marked and may try again, up to three times.</li>
       <li>Verilator runs the design. Yosys turns it into gates, and the gates are tested again.</li>
       <li>Too big means more than 1.5 times the transistors of my design. Transistors are counted with textbook values per gate.</li></ul></details>
     <details><summary>What to be careful with</summary><ul>
       <li>20 chips is a small exam. For ${esc(D.names[best])} the true score after feedback is likely between ${pct(r.feedback[1])} and ${pct(r.feedback[2])}.</li>
-      <li>Trying again without being told anything, with the same number of tries, reaches ${pct(r.retry[0])}. So only part of the gain comes from the feedback itself.</li>
+      <li>Trying again without being told anything, with the same number of tries, reaches ${pct(r.retry[0])}. ${r.gain_over_retry[1] > 0 ? 'So the feedback itself helps.' : 'So most of the gain may simply come from trying again.'}</li>
       <li>I wrote the chips and tests with the help of an AI model. Nothing was made in a real factory.</li></ul></details>`;
 }
 const best_model = () => Object.keys(D.names).sort((a, b) => D.results.models[b].feedback[0] - D.results.models[a].feedback[0])[0];
