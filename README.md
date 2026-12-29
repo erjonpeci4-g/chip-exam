@@ -56,4 +56,4 @@ python -m exam.build_data
 
 20 chips is a small exam, so the ranges are wide. The tasks are small single modules. Sizes are transistor estimates, not a layout, and nothing was made in a factory. The tasks, tests and reference designs were written with the help of an AI model.
 
-What already exists and what is different here is in [PLAN.md](PLAN.md). Plain-language explanation: [EXPLAIN.md](EXPLAIN.md). Skills and where they are in the code: [SKILLS.md](SKILLS.md).
+What already exists and what is different here is in [PLAN.md](PLAN.md). Skills and where they are in the code: [SKILLS.md](SKILLS.md).
