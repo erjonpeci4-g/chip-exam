@@ -177,7 +177,10 @@ def synthesise(task, work):
         return 'One wire is driven from two places', None, None
     if int(re.search(r'\d+', (work / 'latch.txt').read_text())[0]):
         return 'It needs a latch: some signal has to keep its value without a clock', None, None
-    cells = next(iter(json.loads((work / 'stat.json').read_text())['modules'].values()))['num_cells_by_type']
+    modules = json.loads((work / 'stat.json').read_text())['modules']
+    if not modules:  # Yosys leaves out a module with nothing inside, or one marked as a black box, and calls that a success
+        return 'There is no circuit in it: the module is empty, or marked as a black box', None, None
+    cells = next(iter(modules.values()))['num_cells_by_type']
     odd = set(cells) - set(TRANSISTORS)
     if odd:
         return f'It uses parts this chip does not have: {", ".join(sorted(odd))}', None, None

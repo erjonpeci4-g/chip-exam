@@ -90,6 +90,19 @@ class RoomTests(unittest.TestCase):
         for task, what, right, answer in jobs:
             self.assertIn(answer.result()['verdict'], right, (task, what))
 
+    def test_a_design_with_nothing_inside_gets_a_verdict(self):
+        """Yosys reports no module at all for these. That once crashed the grader in the middle of the exam."""
+        for t in TASKS.values():
+            for body in ('', '  // your code here\n'):
+                empty = header(t).rstrip() + '\n' + body + 'endmodule\n'
+                for mode in ('visible', 'full'):
+                    got = self.room.ask(t.id, empty, mode).result()
+                    self.assertEqual(got.get('verdict'), 'wrong', (t.id, got))
+                self.assertIn('wrong', ask.feedback(t, self.room.ask(t.id, empty, 'visible').result(), 'guide'))
+        got = self.room.ask('fifo4', '(* blackbox *)\n' + TASKS['fifo4'].reference).result()
+        self.assertEqual(got.get('verdict'), 'not_buildable', got)
+        self.assertIn('no circuit', got['why'])
+
     def test_visible_mode_says_nothing_about_hidden(self):
         got = self.room.ask('fifo4', TASKS['fifo4'].reference, 'visible').result()
         self.assertEqual(got['verdict'], 'works')

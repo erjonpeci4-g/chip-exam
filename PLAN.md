@@ -61,6 +61,13 @@ On the practice answers the check said "unknown" for 159 wrong designs, even for
 - **Main number, chosen now:** the model that did best in practice, Qwen3.5 4B with thinking, one shot against with feedback. Next to it, always, the same number of tries without feedback. All other models are reported too.
 - If the last code block of an answer is not finished, the last finished one counts.
 
+## The grader was changed during the exam (2026-12-29)
+- **What happened:** the run of the 1.5B model stopped at 20 of 100 attempts because the grader crashed. The cause was an answer with nothing inside the module. Yosys treats an empty module as a black box, leaves it out of its report and calls that a success, and my code then looked for the first module in an empty list.
+- **The change:** one check in `synthesise()` in `exam/grader.py`. Such an answer now gets a normal verdict: "wrong results", because its outputs do nothing. A module marked as a black box gets "cannot be built". A test with empty designs for all 30 tasks was added.
+- **Earlier verdicts stayed the same.** Every answer stored by then was graded again with the changed grader: 1,419 of 1,419 exam answers got the same verdict and word for word the same feedback, and 395 of 395 practice answers with a stored grade got the same full grade.
+- **The missing 80 attempts** were run afterwards with the same settings (5 attempts, style `guide`, same seeds). The answer that caused the crash had not been saved, so the cause was found by rebuilding the crash with empty modules.
+- Models that were being tested at that moment were not disturbed: a running container keeps the grader it started with.
+
 ## Decisions
 - **Split by task, fixed before any model ran:** 10 practice tasks for choosing the loop's settings, 20 exam tasks for the score. Some exam tasks are relatives of practice tasks (a fair and a sticky arbiter, a queue and a stack). Nothing is trained, only the wording of one message and the number of tries are chosen, so I accept that.
 - **Two separate implementations per task.** The expected outputs come from a Python model written in a different style from the Verilog reference (for example, the CRC is a long division in Python and a shift register in Verilog). A mistake in one shows up as a disagreement. This caught a real one: my first reference for "Zeros in front" counted wrong.
