@@ -53,6 +53,11 @@ def grade_all(answers):
     return done
 
 
+def result_of(answer, grade):
+    """The verdict, with one more: the model used up its whole answer without finishing the design."""
+    return 'unfinished' if grade['verdict'] == 'no_compile' and answer['finish'] == 'length' else grade['verdict']
+
+
 def interval(per_task, rounds=10000):
     """Average over tasks, with a 95% range from drawing the TASKS again (attempts at one task are not independent)."""
     rng = random.Random(1)
@@ -89,7 +94,7 @@ def summary(split, style):
         retry = {t: again(t) for t in tasks}
         finals = [r[-1] for t in tasks for r in of[t]]
         firsts = [r[0] for t in tasks for r in of[t]]
-        verdicts = lambda rows: dict(Counter(grades[a['key']]['verdict'] for a in rows))
+        verdicts = lambda rows: dict(Counter(result_of(a, grades[a['key']]) for a in rows))
         ratio = [grades[a['key']]['size'] / SIZES[a['task']] for a in finals if works(a)]
         out['models'][model] = {
             'attempts': len(finals), 'one_shot': interval(first), 'feedback': interval(last), 'retry': interval(retry),

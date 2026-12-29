@@ -25,8 +25,8 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 1. [x] Pinned container with Verilator 5.032, Yosys 0.52 and ABC, and a grader.
 2. [x] 30 tasks: description, reference design, separate golden model in Python, visible and hidden tests, planted bugs.
 3. [x] Audit of the grader.
-4. [ ] Set up the feedback loop on the 10 practice tasks.
-5. [ ] The exam: 4 models, 20 tasks, 5 attempts, up to 3 repairs.
+4. [x] Set up the feedback loop on the 10 practice tasks.
+5. [ ] The exam: 5 models, 20 tasks, up to 3 repairs.
 6. [ ] App, zip, documents, handoff.
 
 ## Audit of the grader, first round (2026-12-28)
@@ -47,6 +47,20 @@ On the practice answers the check said "unknown" for 159 wrong designs, even for
 - These two are close to zero, where feedback can hardly be measured. So I added the thinking version of Qwen3.5 4B, still before any model saw an exam task.
 - **A false win I threw away.** With an answer limit of 1,400 tokens (7,000 with thinking), Qwen3.5 4B went from 0% to 20%, and with thinking from 0% to 25%. But 13 of 30 and 22 of 23 first answers had run out of space before the code was finished, so the "0%" measured my limit. New limit: 4,000 tokens for all; the thinking version may think for 5,000 tokens and then has to answer. Old answers: `data/answers-practice-short-limit.jsonl`.
 
+**Practice again with the fair limit** (`guide`):
+| Model | One shot | With feedback | New first answers instead | First answers never finished |
+|---|---|---|---|---|
+| Qwen 3.5 4B | 0% | 23.3% | 0% | 13 of 30 |
+| Qwen 3.5 4B, thinking first (29 attempts) | 16.7% | 40.0% | 40.0% | 16 of 29 |
+- I read the unfinished ones: a right design needs a few hundred tokens, and these spend 4,000 arguing with themselves in the comments. That is the model, not the limit, so it counts as a failure, with its own name ("never finished").
+- The formal check now settles everything: 24 of 24 accepted practice designs are equal to my reference, 121 of 121 rejected ones that could be built are different.
+
+## The exam, fixed before any model saw an exam task (2026-12-29)
+- Feedback style `guide`, up to 3 repairs, 4,000 tokens for an answer, 5,000 more for thinking.
+- Five models. 5 attempts each, but 4 for the thinking one, because it takes about 3 minutes per answer.
+- **Main number, chosen now:** the model that did best in practice, Qwen3.5 4B with thinking, one shot against with feedback. Next to it, always, the same number of tries without feedback. All other models are reported too.
+- If the last code block of an answer is not finished, the last finished one counts.
+
 ## Decisions
 - **Split by task, fixed before any model ran:** 10 practice tasks for choosing the loop's settings, 20 exam tasks for the score. Some exam tasks are relatives of practice tasks (a fair and a sticky arbiter, a queue and a stack). Nothing is trained, only the wording of one message and the number of tries are chosen, so I accept that.
 - **Two separate implementations per task.** The expected outputs come from a Python model written in a different style from the Verilog reference (for example, the CRC is a long division in Python and a shift register in Verilog). A mistake in one shows up as a disagreement. This caught a real one: my first reference for "Zeros in front" counted wrong.
@@ -56,10 +70,10 @@ On the practice answers the check said "unknown" for 159 wrong designs, even for
 - **Size** is a transistor count: Yosys maps the design to simple gates, and each gate counts with a textbook CMOS number (NAND 4, XOR 12, flip-flop 24, ...). It is an estimate for comparing designs, not a layout.
 - **Too big** means more than 1.5 times my reference. Chosen before any model ran.
 - **Works** means "compact" or "too big". The headline rates count working designs, and the share that is also compact is reported next to them.
-- **Models:** Qwen2.5-Coder 1.5B, 3B and 7B (three sizes of one family) and Qwen3.5 4B (newer, general, thinking switched off), all 4-bit. They fit in 6 GB, two or four answers at a time.
+- **Models:** Qwen2.5-Coder 1.5B, 3B and 7B (three sizes of one family) and Qwen3.5 4B (newer, general) with thinking switched off and on, all 4-bit. They fit in 6 GB, two or four answers at a time.
 - **Settings:** temperature 0.7, top-p 0.95, top-k 40, at most 4,000 tokens (plus 5,000 for thinking), seeds from a hash of model, task, attempt and round.
 - **One shot and feedback share the first answer,** so the comparison is paired.
-- **Ranges** are 95% bootstrap ranges that draw the tasks again, not the attempts, because five attempts at one task are not independent.
+- **Ranges** are 95% bootstrap ranges that draw the tasks again, not the attempts, because attempts at one task are not independent.
 - **Design:** copper page, verdigris for what works, one round wafer with a square per answer, font Chakra Petch. The first version was yellow with Bahnschrift, both already used by other projects, so I changed it (claimed in `Projects/DESIGNS.md`).
 
 ## Downloads and licences

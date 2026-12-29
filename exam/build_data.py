@@ -6,7 +6,7 @@ import json
 
 from . import audit
 from .grader_names import WORKS
-from .score import SIZES, grade_all, lines, load_sizes
+from .score import SIZES, grade_all, lines, load_sizes, result_of
 from .tasks import ROOT, all_tasks, header
 
 NAMES = {'qwen2.5-coder-1.5b': 'Qwen Coder 1.5B', 'qwen2.5-coder-3b': 'Qwen Coder 3B', 'qwen2.5-coder-7b': 'Qwen Coder 7B', 'qwen3.5-4b': 'Qwen 3.5 4B',
@@ -24,7 +24,7 @@ def main():
     for a in sorted(answers, key=lambda a: a['round']):
         g = grades[a['key']]
         sat.setdefault(a['model'], {}).setdefault(a['task'], {}).setdefault(a['attempt'], []).append({
-            'code': a['code'], 'verdict': g['verdict'], 'why': g['why'], 'size': g['size'], 'errors': g.get('errors'), 'trace': g.get('trace'),
+            'code': a['code'], 'verdict': (r := result_of(a, g)), 'why': 'The answer ran out of space before the design was finished' if r == 'unfinished' else g['why'], 'size': g['size'], 'errors': g.get('errors'), 'trace': g.get('trace'),
             'hidden': g.get('hidden'), 'visible': g.get('visible'), 'told': a['told'], 'proof': g.get('proof')})
     rows = audit.current()
     of = lambda kind: [r for r in rows if r['kind'] == kind and r.get('proof') != 'same']

@@ -18,12 +18,12 @@ def question(task):
 
 
 def take_code(text, task):
-    """The last code block that holds the asked-for module, or else the plain text from module to endmodule."""
+    """The last finished code block that holds the asked-for module, then an unfinished one, or else the plain text from module to endmodule."""
     text = re.sub(r'<think>.*?</think>', '', text, flags=re.S)
     blocks = re.findall(r'```[a-zA-Z]*\n(.*?)(?:```|\Z)', text, flags=re.S)
     named = [b for b in blocks if re.search(rf'\bmodule\s+{task.id}\b', b)]
     if named:
-        return named[-1].strip() + '\n'
+        return ([b for b in named if 'endmodule' in b] or named)[-1].strip() + '\n'
     with_module = [b for b in blocks if re.search(r'\bmodule\b', b)]
     if with_module:
         return with_module[-1].strip() + '\n'
