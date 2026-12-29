@@ -35,7 +35,45 @@ def show(value, width):
     return str(value) if width == 1 else f"{value} (binary {value:0{width}b})"
 
 
-def feedback(task, grade):
+HINTS = [  # general Verilog advice that fits the message, nothing about the task
+    ('Procedural assignment to wire', 'A signal that is assigned inside an always block must be a reg. For an output, write `output reg` in the module line and do not declare it again below.'),
+    ('Duplicate declaration', 'Every signal may be declared once. The ports are already declared in the module line.'),
+    ('Too many digits', 'The number before the \' is the width in bits, and the value must fit in it.'),
+    ('->', 'Think about timing. A register assigned with <= shows its new value only after the clock edge. If an output must follow the present state or the present inputs, '
+           'drive it with `assign` from them. If you also store it in a register, it comes one clock late.')]
+
+
+def whole_test(task, grade):
+    """Every step of the example test: what went in, what came out and what was expected."""
+    lines = []
+    for i, ((given, want), got) in enumerate(zip(task.visible(), grade['seen'])):
+        values = lambda of, names: ' '.join(f'{n}={of[n]}' for n in names)
+        text = f'{i}: {values(given, task.inputs)} -> '
+        if want is None:
+            text += '(reset, not checked)'
+        elif all(got[n] == want[n] for n in task.outputs):
+            text += values(got, task.outputs) + ' right'
+        else:
+            text += values(got, task.outputs) + ' WRONG, expected ' + values(want, task.outputs)
+        lines.append(text)
+    return '\n'.join(lines)
+
+
+def feedback(task, grade, style='plain'):
+    """The report for the model. In the style `guide` it also gets the whole example test and general advice."""
+    told = report(task, grade)
+    if style != 'guide':
+        return told
+    if grade['verdict'] == 'wrong' and grade.get('seen') and len(grade['seen']) == len(task.visible()):
+        told = (f'The design compiles, but it is wrong in {grade["visible"]["wrong"]} of {len(grade["seen"])} steps of the example test. '
+                f'Each line is one {"clock: the inputs, and the outputs just before the rising edge that ends it" if task.clocked else "case"}. All numbers are decimal.\n{whole_test(task, grade)}')
+    for sign, advice in HINTS:
+        if sign in told and (sign != '->' or task.clocked):
+            told += '\nAdvice: ' + advice
+    return told
+
+
+def report(task, grade):
     """What an engineer would see on their own screen: compiler messages, or the example test with the first wrong clock.
     `grade` must come from the visible mode, which never touches the hidden tests."""
     assert 'hidden' not in grade
@@ -70,6 +108,8 @@ def feedback(task, grade):
 def repair(task, code, told, style):
     """The message for the next try."""
     ask = {'plain': 'Fix the design and answer with the complete corrected module in one ```verilog code block.',
-           'reason': 'First explain in one or two sentences which line causes this and why. Then answer with the complete corrected module in one ```verilog code block.'}[style]
+           'reason': 'First explain in one or two sentences which line causes this and why. Then answer with the complete corrected module in one ```verilog code block.',
+           'guide': 'First compare the outputs with the description and say in a few sentences what the design does differently and why. If its structure is wrong, start again. '
+                    'Then answer with the complete corrected module in one ```verilog code block.'}[style]
     return [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': question(task)},
             {'role': 'assistant', 'content': f'```verilog\n{code}```'}, {'role': 'user', 'content': f'{told}\n\n{ask}'}]

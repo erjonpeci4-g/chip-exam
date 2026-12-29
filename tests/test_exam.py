@@ -102,6 +102,15 @@ class RoomTests(unittest.TestCase):
         for _, code in t.broken():
             self.assertEqual(self.room.ask(t.id, code, 'prove').result()['proof'], 'different')
 
+    def test_formal_check_handles_asynchronous_resets(self):
+        """It once gave up on every design of this kind, and models write them often."""
+        t = TASKS['clock_hour']
+        code = t.reference.replace('@(posedge clk)', '@(posedge clk or posedge rst)')
+        self.assertNotEqual(code, t.reference)
+        self.assertEqual(self.room.ask(t.id, code, 'prove').result()['proof'], 'same')
+        for _, code in t.broken():
+            self.assertEqual(self.room.ask(t.id, code.replace('@(posedge clk)', '@(posedge clk or posedge rst)'), 'prove').result()['proof'], 'different')
+
     def test_no_network_and_no_writing(self):
         name = self.room.name
         out = subprocess.run(['docker', 'exec', name, 'python3', '-c', 'import socket; socket.create_connection(("1.1.1.1", 80), 2)'], capture_output=True)

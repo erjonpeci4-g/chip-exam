@@ -1,0 +1,122 @@
+{
+ "vote_panel": {
+  "of": "a98b07fee8bc",
+  "size": 112
+ },
+ "bar_meter": {
+  "of": "2b64ec61fa0d",
+  "size": 128
+ },
+ "gray_dial": {
+  "of": "401c5a94cade",
+  "size": 48
+ },
+ "volume_limit": {
+  "of": "3974cd6d2ee2",
+  "size": 480
+ },
+ "lead_zeros": {
+  "of": "627e5143ad96",
+  "size": 76
+ },
+ "button_edge": {
+  "of": "1c03b68700cd",
+  "size": 40
+ },
+ "clock_hour": {
+  "of": "0617fad2fd8b",
+  "size": 246
+ },
+ "room_counter": {
+  "of": "a0fc4ee2f894",
+  "size": 534
+ },
+ "dimmer": {
+  "of": "546ab6f1fcbc",
+  "size": 254
+ },
+ "debounce": {
+  "of": "eaa0be10fc4a",
+  "size": 134
+ },
+ "crossing": {
+  "of": "3d30e53cca0e",
+  "size": 304
+ },
+ "ticket_machine": {
+  "of": "1457662bddd0",
+  "size": 492
+ },
+ "code_lock": {
+  "of": "21e10a16bc36",
+  "size": 370
+ },
+ "fair_arbiter": {
+  "of": "bb4166e7ea41",
+  "size": 248
+ },
+ "sticky_arbiter": {
+  "of": "c615e29c676e",
+  "size": 204
+ },
+ "stack4": {
+  "of": "69e703300a76",
+  "size": 986
+ },
+ "secret_knock": {
+  "of": "fb2e73c132ce",
+  "size": 300
+ },
+ "checksum": {
+  "of": "10c896229055",
+  "size": 604
+ },
+ "moving_sum": {
+  "of": "de38732ddff9",
+  "size": 2284
+ },
+ "stopwatch": {
+  "of": "45e74fdd5eaf",
+  "size": 348
+ },
+ "speed_limit": {
+  "of": "94b19aaaa3a2",
+  "size": 328
+ },
+ "fifo4": {
+  "of": "9c9234476824",
+  "size": 1850
+ },
+ "serial_send": {
+  "of": "438220778fe1",
+  "size": 850
+ },
+ "serial_receive": {
+  "of": "8cbf34db036e",
+  "size": 950
+ },
+ "shift_in": {
+  "of": "43d97964fa5a",
+  "size": 768
+ },
+ "multiplier": {
+  "of": "71c3aa6ae4a5",
+  "size": 1848
+ },
+ "divider": {
+  "of": "b38643157327",
+  "size": 1996
+ },
+ "two_slot_buffer": {
+  "of": "95bbf508ce31",
+  "size": 734
+ },
+ "lift": {
+  "of": "1a03db1ae70b",
+  "size": 470
+ },
+ "oldest_of_four": {
+  "of": "c06598053223",
+  "size": 470
+ }
+}

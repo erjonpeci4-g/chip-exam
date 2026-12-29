@@ -42,7 +42,10 @@ def grade_all(answers):
                 if 'crash' in g:
                     raise SystemExit(g['crash'])
                 if g['verdict'] in WORKS or g['verdict'] == 'wrong' and g['size']:
-                    g['proof'] = room.ask(todo[k]['task'], todo[k]['code'], 'prove').result().get('proof')
+                    p = room.ask(todo[k]['task'], todo[k]['code'], 'prove').result()
+                    if 'crash' in p:
+                        raise SystemExit(p['crash'])
+                    g['proof'] = p['proof']
                 g.pop('seen', None)
                 done[k] = {'key': k} | g
                 f.write(json.dumps(done[k]) + '\n')
@@ -100,6 +103,7 @@ def summary(split, style):
             'passed_visible_failed_hidden': sum(a['visible'] == 'works' and not works(a) for a in finals),
             'passed_visible': sum(a['visible'] == 'works' for a in finals),
             'size_ratio': {'median': round(median(ratio), 2), 'max': round(max(ratio), 2), 'smaller_than_mine': sum(r < 1 for r in ratio), 'of': len(ratio)} if ratio else None,
+            'first_cut_off': sum(a['finish'] == 'length' for a in firsts),
             'cut_off': sum(a['finish'] == 'length' for r in tries.values() for a in r),
             'tokens': sum(a['tokens'] for r in tries.values() for a in r)}
     unique = {a['key']: grades[a['key']] for a in answers}.values()
@@ -132,5 +136,5 @@ if __name__ == '__main__':
         print(f'--- {split}, {style}')
         for m, r in s['models'].items():
             print(m, r['attempts'], '| one shot', r['one_shot'], '| feedback', r['feedback'], '| blind retry', r['retry'], '| gain', r['gain'], '| over retry', r['gain_over_retry'])
-            print('   rounds', r['after_round'], 'first', r['first_verdicts'], 'final', r['final_verdicts'], 'size', r['size_ratio'], 'visible ok, hidden wrong', r['passed_visible_failed_hidden'], 'of', r['passed_visible'], 'cut off', r['cut_off'])
+            print('   rounds', r['after_round'], 'first', r['first_verdicts'], 'final', r['final_verdicts'], 'size', r['size_ratio'], 'visible ok, hidden wrong', r['passed_visible_failed_hidden'], 'of', r['passed_visible'], 'cut off', r['cut_off'], 'first answers cut off', r['first_cut_off'])
         print('second opinion', s['second_opinion'])

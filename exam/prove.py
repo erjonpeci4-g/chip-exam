@@ -15,13 +15,13 @@ SCRIPT = '''read_verilog -sv one.v two.v miter.v
 hierarchy -top miter
 proc
 flatten
-opt -full
+opt -full -nodffe -nosdff
 async2sync
 dffunmap
 setundef -undriven -zero
 setundef -zero
 techmap
-opt -full
+opt -full -nodffe -nosdff
 aigmap
 opt_clean
 write_aiger -zinit miter.aig
@@ -69,7 +69,7 @@ def compare(task_id, code, seconds=40):
             (work / name).write_text(text)
         text, status = run(['yosys', '-q', '-s', 'm.ys'], work, 60)
         if status != 0:
-            return {'proof': 'unknown', 'how': text.strip()[-200:]}
+            raise RuntimeError('formal check: ' + text.strip()[-300:])  # a fault of the check, not an open question
         if task.clocked:
             steps = [('bmc3 -F 60 -T 10', 12), (f'scorr; dc2; pdr -T {seconds}', seconds + 15),
                      ('scorr; dc2; orpos; sat -C 2000000', 20), ('bmc3 -F 400 -T 20', 30)]

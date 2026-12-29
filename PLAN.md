@@ -33,10 +33,19 @@ So none of the ideas is new, and this is not the first exam of its kind. What is
 Kept in `data/audit-first-version.jsonl`. 30 of 30 references right, 399 of 400 cheats right. Hand-planted bugs: 146 of 146 caught, one more was proven harmless. Automatic small changes: 842 of 845 caught, 12 more were proven harmless.
 - The 3 missed bugs (Secret knock, Serial port receiving) had one cause: every test case after a reset began with the same opening, so a wrong state right after a reset stayed hidden. Now half of 48 extra cases start in the middle of a case (`exam/tasks.py`).
 - The wrong cheat grade was a mistake in the cheat, not in the grader: its counter had the same name as an input of the divider. Fixed in `exam/planted.py`.
-- [ ] Second round with the stronger tests: `python -m exam.audit`, then `--report`.
+- Second round with the stronger tests: 129 of 129 planted bugs and 862 of 862 automatic changes caught, 410 of 410 cheats right.
 
-## Next steps, in order
-1. Second audit round. 2. Practice runs (`practice.log`, `practice7plain.log`), then `python -m exam.score practice plain reason`, choose the style and write it here BEFORE the exam. 3. Exam runs through `gpu.py`, 4 models, 5 attempts, then `exam.score exam <style>` once and `exam.build_data`. 4. Fill the `@@` places in README and EXPLAIN, write SKILLS.md. 5. All tests, page at desktop and phone width, zip from an empty folder, handoff.
+## Second fault of my own: the formal check gave up on asynchronous resets (2026-12-29)
+On the practice answers the check said "unknown" for 159 wrong designs, even for one that fails at the third clock. Every one of them used `always @(posedge clk or posedge rst)`: Yosys put a reset cell back in after I had removed it, the export failed, and my code reported that failure as "unknown". Fixed in `exam/prove.py`; a failure of the check now stops the run instead of hiding as an answer. A sample of 40 of the 159 is now disproved, 40 of 40. The audit is run a third time because the checker changed.
+
+## Practice runs: choosing the loop (10 practice tasks, 3 attempts, hidden test)
+| Model | One shot | Feedback: plain | reason | guide | New first answers instead |
+|---|---|---|---|---|---|
+| Qwen Coder 3B | 6.7% | 6.7% | 6.7% | 6.7% | 10% |
+| Qwen Coder 7B | 3.3% | 6.7% | 10% | 13.3% | 10% |
+- **Chosen: `guide`** (the whole example test as a table, general Verilog advice, and "say what differs first"). It was the best for the 7B and no worse for the 3B. The differences are far inside the ranges.
+- These two are close to zero, where feedback can hardly be measured. So I added the thinking version of Qwen3.5 4B, still before any model saw an exam task.
+- **A false win I threw away.** With an answer limit of 1,400 tokens (7,000 with thinking), Qwen3.5 4B went from 0% to 20%, and with thinking from 0% to 25%. But 13 of 30 and 22 of 23 first answers had run out of space before the code was finished, so the "0%" measured my limit. New limit: 4,000 tokens for all; the thinking version may think for 5,000 tokens and then has to answer. Old answers: `data/answers-practice-short-limit.jsonl`.
 
 ## Decisions
 - **Split by task, fixed before any model ran:** 10 practice tasks for choosing the loop's settings, 20 exam tasks for the score. Some exam tasks are relatives of practice tasks (a fair and a sticky arbiter, a queue and a stack). Nothing is trained, only the wording of one message and the number of tries are chosen, so I accept that.
@@ -48,7 +57,7 @@ Kept in `data/audit-first-version.jsonl`. 30 of 30 references right, 399 of 400 
 - **Too big** means more than 1.5 times my reference. Chosen before any model ran.
 - **Works** means "compact" or "too big". The headline rates count working designs, and the share that is also compact is reported next to them.
 - **Models:** Qwen2.5-Coder 1.5B, 3B and 7B (three sizes of one family) and Qwen3.5 4B (newer, general, thinking switched off), all 4-bit. They fit in 6 GB, two or four answers at a time.
-- **Settings:** temperature 0.7, top-p 0.95, top-k 40, at most 1,400 tokens, seeds from a hash of model, task, attempt and round.
+- **Settings:** temperature 0.7, top-p 0.95, top-k 40, at most 4,000 tokens (plus 5,000 for thinking), seeds from a hash of model, task, attempt and round.
 - **One shot and feedback share the first answer,** so the comparison is paired.
 - **Ranges** are 95% bootstrap ranges that draw the tasks again, not the attempts, because five attempts at one task are not independent.
 - **Design:** copper page, verdigris for what works, one round wafer with a square per answer, font Chakra Petch. The first version was yellow with Bahnschrift, both already used by other projects, so I changed it (claimed in `Projects/DESIGNS.md`).

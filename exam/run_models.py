@@ -15,13 +15,15 @@ from .ask import SYSTEM, feedback, question, repair, take_code
 from .room import Room
 from .tasks import ROOT, all_tasks
 
+THINK = 5000  # tokens for thinking, after which the model has to answer
 MODELS = {  # name: (where the weights are, answers at the same time, extra settings)
     'qwen2.5-coder-1.5b': ('ollama:qwen2.5-coder:1.5b', 4, {}),
     'qwen2.5-coder-3b': ('ollama:qwen2.5-coder:3b', 4, {}),
     'qwen2.5-coder-7b': ('ollama:qwen2.5-coder:7b', 2, {}),
     'qwen3.5-4b': (str(ROOT.parent / 'support-desk/models/qwen3.5-4b-q4.gguf'), 4, {'chat_template_kwargs': {'enable_thinking': False}}),
+    'qwen3.5-4b-thinking': (str(ROOT.parent / 'support-desk/models/qwen3.5-4b-q4.gguf'), 3, {'chat_template_kwargs': {'enable_thinking': True}, 'max_tokens': THINK + 4000}),
 }
-SETTINGS = {'temperature': 0.7, 'top_p': 0.95, 'top_k': 40, 'max_tokens': 1400}
+SETTINGS = {'temperature': 0.7, 'top_p': 0.95, 'top_k': 40, 'max_tokens': 4000}
 REPAIRS = 3
 PORT = 8141
 SERVER = Path(os.environ['LOCALAPPDATA']) / 'Programs/Ollama/lib/ollama/llama-server.exe'
@@ -45,9 +47,10 @@ class Server:
     def __init__(self, model):
         where, self.slots, self.extra = MODELS[model]
         env = os.environ | {'PATH': f'{SERVER.parent / "cuda_v13"};{SERVER.parent};' + os.environ['PATH'], 'GGML_BACKEND_PATH': str(SERVER.parent / 'cuda_v13/ggml-cuda.dll')}
+        think = ['--reasoning-budget', str(THINK), '--reasoning-budget-message', ' I have thought long enough. I will write the answer now.'] if model.endswith('-thinking') else []
         self.log = open(ROOT / f'server-{model}.log', 'w')
-        self.p = subprocess.Popen([SERVER, '-m', weights(where), '--port', str(PORT), '--host', '127.0.0.1', '-ngl', '99', '-c', str(5120 * self.slots),
-                                   '-np', str(self.slots), '-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0', '--jinja', '-t', '3', '--cache-ram', '0', '--no-webui'], env=env, stdout=self.log, stderr=self.log)
+        self.p = subprocess.Popen([SERVER, '-m', weights(where), '--port', str(PORT), '--host', '127.0.0.1', '-ngl', '99', '-c', str((self.extra.get('max_tokens', SETTINGS['max_tokens']) + 4600) * self.slots),
+                                   '-np', str(self.slots), '-fa', 'on', '-ctk', 'q8_0', '-ctv', 'q8_0', '--jinja', '-t', '3', '--cache-ram', '0', '--no-webui', *think], env=env, stdout=self.log, stderr=self.log)
         for _ in range(600):  # slow when the laptop is busy
             try:
                 urllib.request.urlopen(f'http://127.0.0.1:{PORT}/health', timeout=2)
@@ -65,7 +68,7 @@ class Server:
     def write(self, messages, s):
         body = {'messages': messages, 'seed': s, 'cache_prompt': True} | SETTINGS | self.extra
         r = urllib.request.Request(f'http://127.0.0.1:{PORT}/v1/chat/completions', json.dumps(body).encode(), {'Content-Type': 'application/json'})
-        out = json.load(urllib.request.urlopen(r, timeout=600))
+        out = json.load(urllib.request.urlopen(r, timeout=1200))
         return out['choices'][0]['message']['content'] or '', out['usage']['completion_tokens'], out['choices'][0]['finish_reason']
 
     def close(self):
@@ -106,7 +109,7 @@ def main():
                     raise RuntimeError(look['crash'])
                 row = {'model': a.model, 'task': task.id, 'attempt': attempt, 'round': n, 'style': a.style if n else None, 'text': text, 'code': code,
                        'tokens': tokens, 'finish': finish, 'seconds': round(time.time() - start, 1), 'visible': look['verdict'],
-                       'told': None if look['verdict'] == 'works' else feedback(task, look)}
+                       'told': None if look['verdict'] == 'works' else feedback(task, look, a.style)}
                 with lock, open(file, 'a', encoding='utf8', newline='\n') as f:
                     f.write(json.dumps(row) + '\n')
                     wrote[0] += 1
